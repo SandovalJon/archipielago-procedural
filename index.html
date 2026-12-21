@@ -61,6 +61,8 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
 #helm button{background:rgba(255,255,255,.08);min-width:64px}
 #helm button.on{background:var(--acc);color:#fff}
 #knots{grid-column:1/-1;text-align:center;font-size:13px;padding-bottom:2px}
+#compass{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:10px;font-size:14px;font-weight:600;padding-top:2px}
+#arrow{display:inline-block;font-size:24px;line-height:1;color:var(--acc)}
 #helm #race{grid-column:1/-1;background:#f2f0ea;color:#10223a}
 #mini{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:16px;width:168px;height:168px;border-radius:12px;border:1px solid var(--line);background:#0b1a28;cursor:crosshair;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 #banner{position:absolute;left:50%;top:40%;transform:translateX(-50%);font:600 clamp(30px,6vw,64px)/1.1 Outfit,Inter,sans-serif;text-align:center;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.6),0 0 24px rgba(0,0,0,.4);width:max-content;max-width:90%}
@@ -104,7 +106,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
  <header id="hd">
   <h1>Archipiélago procedural</h1>
   <p>Islas, mar, barcos, delfines, ballenas, pueblos, faro, aves, tormentas y nieve, todo generado por código en tiempo real. Sin modelos, texturas ni archivos de sonido.</p>
-  <small>Versión 6.0 · Hecho por Claude Opus 5.5 (esfuerzo alto) en un solo archivo HTML.</small>
+  <small>Versión 7.0 · Hecho por Claude Opus 5.5 (esfuerzo alto) en un solo archivo HTML.</small>
  </header>
  <aside>
   <details id="ctl" open>
@@ -127,6 +129,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
      <button type="button" data-season="autumn" aria-pressed="false">Otoño</button>
      <button type="button" data-season="winter" aria-pressed="false">Invierno</button>
     </div>
+    <label class="chk"><input type="checkbox" id="seasonFlow"> Las estaciones pasan solas</label>
     <div class="row"><label for="waves">Oleaje</label><output id="wavesOut">1.0</output></div>
     <input type="range" id="waves" min="0" max="2.5" step="0.05" value="1">
     <div class="row"><label for="birds">Aves</label><output id="birdsOut">220</output></div>
@@ -147,6 +150,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
      <button type="button" id="photo">Foto</button>
      <button type="button" id="hide">Ocultar</button>
      <button type="button" id="fs">Pantalla completa</button>
+     <button type="button" id="fw">Fuegos artificiales</button>
     </div>
     <button type="button" id="regen">Generar islas nuevas</button>
     <div class="seedrow">
@@ -163,7 +167,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
      <div><b id="gen">–</b><span>ms al generar</span></div>
     </div>
     <p id="res">Resolución automática</p>
-    <p id="ver">Versión 6.0 · <a href="https://github.com/SandovalJon/archipielago-procedural/releases">novedades de cada versión</a></p>
+    <p id="ver">Versión 7.0 · <a href="https://github.com/SandovalJon/archipielago-procedural/releases">novedades de cada versión</a></p>
     <details id="what" class="more">
      <summary>Qué pone a prueba</summary>
      <ul>
@@ -183,6 +187,8 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
       <li>Búsqueda de tesoros a pie: ocho cofres por isla que brillan al acercarte y se guardan al encontrarlos.</li>
       <li>Niebla espesa con la sirena del faro, música ambiental que se compone sola y pasos al andar.</li>
       <li>Fotos con aspecto de postal: título, semilla, hora, estación y clima sobre la imagen.</li>
+      <li>Vida: vecinos que pasean entre las casas y se recogen de noche, y rebaños de ovejas pastando.</li>
+      <li>Fuegos artificiales con partículas, estelas y estruendo que llega con retraso según la distancia.</li>
       <li>Sonido: mar, viento, lluvia, truenos, gaviotas y grillos sintetizados al momento, sin archivos de audio.</li>
       <li>Rendimiento: la resolución baja o sube sola para mantener la fluidez.</li>
      </ul>
@@ -192,7 +198,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
      <ul>
       <li><kbd>1</kbd> a <kbd>5</kbd> cámaras · <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> navegar o andar</li>
       <li><kbd>C</kbd> clima · <kbd>E</kbd> estación · <kbd>N</kbd> islas nuevas</li>
-      <li><kbd>R</kbd> regata (navegando) · <kbd>M</kbd> sonido · <kbd>P</kbd> foto</li>
+      <li><kbd>R</kbd> regata (navegando) · <kbd>M</kbd> sonido · <kbd>P</kbd> foto · <kbd>G</kbd> fuegos artificiales</li>
       <li><kbd>F</kbd> pantalla completa · <kbd>H</kbd> ocultar la interfaz</li>
      </ul>
     </details>
@@ -204,6 +210,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
   <button type="button" data-k="up" aria-label="Más velocidad">Más</button>
   <button type="button" data-k="down" aria-label="Menos velocidad">Menos</button>
   <button type="button" data-k="right" aria-label="Girar a estribor">Estribor →</button>
+  <div id="compass" hidden><span id="arrow" aria-hidden="true">⬆</span><span id="compTxt"></span></div>
   <output id="knots">–</output>
   <button type="button" id="race">Empezar regata</button>
  </div>
@@ -250,6 +257,7 @@ function init(st) {
     cam: st.cam ?? (reduce ? 'orbit' : 'auto'),
     weather: st.weather ?? 'clear',
     season: st.season ?? 'summer',
+    seasonFlow: st.seasonFlow ?? false,
     map: st.map ?? true
   };
   window.claude?.hot?.snapshot?.(() => ({ seed, ...P }));
@@ -658,7 +666,7 @@ void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(uCol,smoothstep(.
           smokePos.set([x + Math.sin(rot) * .8, y + base + roofH * .55, z + Math.cos(rot) * .8], ns * 3);
           smokePh[ns++] = j / SPH + r() * .05;
         }
-        houses.push([x, z]); n++; placed++;
+        houses.push([x, z, rot, dp]); n++; placed++;
       }
     }
     walls.count = roofs.count = n; wins.count = n * 4;
@@ -1032,6 +1040,171 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     boltGeo.attributes.position.needsUpdate = true;
     boltGeo.setDrawRange(0, n * 6);
     return dist;
+  }
+
+  // ---------- villagers ----------
+  const MAXV = 40;
+  const vBodyGeo = new THREE.CylinderGeometry(.32, .42, 1.25, 8); vBodyGeo.translate(0, .62, 0);
+  const vHeadGeo = new THREE.SphereGeometry(.28, 8, 6); vHeadGeo.translate(0, 1.52, 0);
+  const vBody = inst(vBodyGeo, new THREE.MeshStandardMaterial({ roughness: .8 }), MAXV, true);
+  const vHead = inst(vHeadGeo, new THREE.MeshStandardMaterial({ roughness: .7 }), MAXV, true);
+  const villagers = [];
+  const doorOf = h => [h[0] + Math.sin(h[2]) * (h[3] / 2 + 1.6), h[1] + Math.cos(h[2]) * (h[3] / 2 + 1.6)];
+  function placeVillagers() {
+    villagers.length = 0;
+    if (!houses.length) return;
+    const r = rng(seed * 17 + 9), n = Math.min(MAXV, Math.round(houses.length * .6));
+    const CLOTH = ['#c0392b', '#2e6da4', '#e0a526', '#3f8f5a', '#8e44ad', '#d35400', '#34495e', '#e8e2d0'], SKIN = ['#f1c6a5', '#d9a27c', '#a86f4c', '#7a4b2e'];
+    for (let i = 0; i < n; i++) {
+      const [x, z] = doorOf(houses[r() * houses.length | 0]);
+      villagers.push({ x, z, tx: x, tz: z, wait: r() * 5, ph: r() * 6.28, sp: 1.3 + r() * .7, hd: r() * 6.28 });
+      vBody.setColorAt(i, tc.set(CLOTH[r() * CLOTH.length | 0])); vHead.setColorAt(i, tc.set(SKIN[r() * SKIN.length | 0]));
+    }
+    vBody.instanceColor.needsUpdate = vHead.instanceColor.needsUpdate = true;
+  }
+  function updateVillagers(dt) {
+    const n = lightK.night < .55 && wx.storm < .5 ? villagers.length : 0;
+    for (let i = 0; i < n; i++) {
+      const v = villagers[i], dx = v.tx - v.x, dz = v.tz - v.z, d = Math.hypot(dx, dz);
+      let moving = false;
+      if (d < .3) {
+        v.wait -= dt;
+        if (v.wait < 0) {
+          for (let k = 0; k < 8; k++) { const h = houses[Math.random() * houses.length | 0]; if (Math.hypot(h[0] - v.x, h[1] - v.z) < 45) { [v.tx, v.tz] = doorOf(h); break; } }
+          v.wait = 2 + Math.random() * 6;
+        }
+      } else {
+        const st = Math.min(d, v.sp * dt);
+        v.x += dx / d * st; v.z += dz / d * st; v.hd = Math.atan2(dx, dz); v.ph += dt * 9; moving = true;
+      }
+      dummy.position.set(v.x, groundH(v.x, v.z) + (moving ? Math.abs(Math.sin(v.ph)) * .08 : 0), v.z);
+      dummy.rotation.set(0, v.hd, moving ? Math.sin(v.ph) * .06 : 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+      vBody.setMatrixAt(i, dummy.matrix); vHead.setMatrixAt(i, dummy.matrix);
+    }
+    vBody.count = vHead.count = n;
+    vBody.instanceMatrix.needsUpdate = vHead.instanceMatrix.needsUpdate = true;
+  }
+
+  // ---------- sheep ----------
+  const MAXS = 30;
+  const sBodyGeo = new THREE.SphereGeometry(1, 10, 8); sBodyGeo.scale(.75, .62, 1.05); sBodyGeo.translate(0, .95, 0);
+  const sHeadGeo = new THREE.BoxGeometry(.42, .45, .55); sHeadGeo.translate(0, 1.2, 1.05);
+  const sLegGeo = new THREE.BoxGeometry(.6, .5, 1); sLegGeo.translate(0, .25, 0);
+  const dark = new THREE.MeshStandardMaterial({ color: '#2b2622', roughness: .9 });
+  const sBody = inst(sBodyGeo, new THREE.MeshStandardMaterial({ color: '#f2efe6', roughness: 1, flatShading: true }), MAXS, true);
+  const sHead = inst(sHeadGeo, dark, MAXS, true), sLegs = inst(sLegGeo, dark, MAXS, false);
+  const sheep = [];
+  function placeSheep() {
+    sheep.length = 0;
+    const r = rng(seed * 19 + 11), centers = [];
+    for (let k = 0; k < 4000 && centers.length < 3; k++) {
+      const x = (r() - .5) * S * .85, z = (r() - .5) * S * .85, h = groundH(x, z);
+      if (h < 5 || h > 22 || slopeAt(x, z) > .25 || fbm(x * .02 + 100, z * .02, 3) > .45) continue;
+      if (houses.some(o => Math.hypot(o[0] - x, o[1] - z) < 20) || centers.some(c => Math.hypot(c[0] - x, c[1] - z) < 60)) continue;
+      centers.push([x, z]);
+    }
+    for (const [cx, cz] of centers) {
+      const n = 6 + (r() * 5 | 0);
+      for (let i = 0; i < n && sheep.length < MAXS; i++) {
+        const x = cx + (r() - .5) * 12, z = cz + (r() - .5) * 12;
+        sheep.push({ x, z, tx: x, tz: z, cx, cz, hd: r() * 6.28, wait: r() * 6 });
+      }
+    }
+  }
+  function updateSheep(dt) {
+    sheep.forEach((o, i) => {
+      const dx = o.tx - o.x, dz = o.tz - o.z, d = Math.hypot(dx, dz);
+      if (d < .2) {
+        o.wait -= dt;
+        if (o.wait < 0) {
+          const x = o.cx + (Math.random() - .5) * 20, z = o.cz + (Math.random() - .5) * 20;
+          if (groundH(x, z) > 3 && slopeAt(x, z) < .35) { o.tx = x; o.tz = z; }
+          o.wait = 2 + Math.random() * 7;
+        }
+      } else {
+        const st = Math.min(d, .8 * dt);
+        o.x += dx / d * st; o.z += dz / d * st;
+        let da = Math.atan2(dx, dz) - o.hd; da = Math.atan2(Math.sin(da), Math.cos(da)); o.hd += da * Math.min(1, dt * 3);
+      }
+      dummy.position.set(o.x, groundH(o.x, o.z), o.z); dummy.rotation.set(0, o.hd, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+      sBody.setMatrixAt(i, dummy.matrix); sHead.setMatrixAt(i, dummy.matrix); sLegs.setMatrixAt(i, dummy.matrix);
+    });
+    sBody.count = sHead.count = sLegs.count = sheep.length;
+    sBody.instanceMatrix.needsUpdate = sHead.instanceMatrix.needsUpdate = sLegs.instanceMatrix.needsUpdate = true;
+  }
+
+  // ---------- fireworks ----------
+  const NFW = 2400;
+  const fwPos = new Float32Array(NFW * 3), fwVel = new Float32Array(NFW * 3), fwCol = new Float32Array(NFW * 3), fwBase = new Float32Array(NFW * 3), fwLife = new Float32Array(NFW);
+  const fwGeo = new THREE.BufferGeometry();
+  fwGeo.setAttribute('position', new THREE.BufferAttribute(fwPos, 3));
+  fwGeo.setAttribute('color', new THREE.BufferAttribute(fwCol, 3));
+  const fireworks = new THREE.Points(fwGeo, new THREE.PointsMaterial({ size: 5, map: glowTex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  fireworks.frustumCulled = false; fireworks.visible = false;
+  scene.add(fireworks);
+  const fwLight = new THREE.PointLight('#ffffff', 0, 420, 1.6); scene.add(fwLight);
+  const fwSite = new THREE.Vector3(), rockets = [];
+  let fwShow = 0, fwNext = 0, fwHead = 0, fwAlive = 0, fwView = 0;
+  function fwSpawn(x, y, z, vx, vy, vz, r, g, b, life) {
+    const i = fwHead, i3 = i * 3; fwHead = (fwHead + 1) % NFW;
+    fwPos[i3] = x; fwPos[i3 + 1] = y; fwPos[i3 + 2] = z; fwVel[i3] = vx; fwVel[i3 + 1] = vy; fwVel[i3 + 2] = vz;
+    fwBase[i3] = r; fwBase[i3 + 1] = g; fwBase[i3 + 2] = b; fwLife[i] = life;
+    fwAlive = Math.max(fwAlive, life);
+  }
+  function startFireworks() {
+    const lx = lh.position.x, lz = lh.position.z;
+    fwSite.set(0, 0, 0);
+    search: for (let d = 30; d < 170; d += 10) for (let k = 0; k < 12; k++) {
+      const x = lx + Math.cos(k * .52) * d, z = lz + Math.sin(k * .52) * d;
+      if (groundH(x, z) < -4) { fwSite.set(x, 0, z); break search; }
+    }
+    let best = -1;
+    for (let k = 0; k < 32; k++) {
+      const a = k / 32 * 6.28; let clear = 0;
+      for (let d = 30; d <= 260; d += 15) { if (groundH(fwSite.x + Math.sin(a) * d, fwSite.z + Math.cos(a) * d) > 25) break; clear++; }
+      if (clear > best) { best = clear; fwView = a; }
+    }
+    fwShow = 24; fwNext = 0;
+  }
+  const fwC = new THREE.Color(), fwC2 = new THREE.Color();
+  function updateFireworks(dt) {
+    if (fwShow > 0) {
+      fwShow -= dt; fwNext -= dt;
+      if (fwNext < 0) {
+        fwNext = .35 + Math.random() * .9;
+        rockets.push({ x: fwSite.x + (Math.random() - .5) * 50, y: 1, z: fwSite.z + (Math.random() - .5) * 50, vy: 46 + Math.random() * 14, t: 0, top: 1.5 + Math.random() * .6, hue: Math.random() });
+      }
+    }
+    for (let k = rockets.length - 1; k >= 0; k--) {
+      const r = rockets[k];
+      r.t += dt; r.vy -= 9 * dt; r.y += r.vy * dt;
+      fwSpawn(r.x, r.y, r.z, (Math.random() - .5) * 2, -2, (Math.random() - .5) * 2, 1, .75, .4, .5);
+      if (r.t < r.top) continue;
+      rockets.splice(k, 1);
+      fwC.setHSL(r.hue, 1, .6); fwC2.setHSL((r.hue + .5) % 1, 1, .65);
+      const two = Math.random() < .4, sp = 30 + Math.random() * 12;
+      fwLight.color.copy(fwC); fwLight.position.set(r.x, r.y, r.z); fwLight.intensity = 3.5;
+      for (let i = 0; i < 170; i++) {
+        const u = Math.random() * 2 - 1, a = Math.random() * 6.28, q = Math.sqrt(1 - u * u), v = sp * (.85 + Math.random() * .15), c = two && i % 2 ? fwC2 : fwC;
+        fwSpawn(r.x, r.y, r.z, q * Math.cos(a) * v, u * v, q * Math.sin(a) * v, c.r, c.g, c.b, 2 + Math.random() * .8);
+      }
+      boom(Math.hypot(r.x - camera.position.x, r.y - camera.position.y, r.z - camera.position.z) / 250);
+    }
+    fwLight.intensity *= Math.exp(-dt * 5);
+    fireworks.visible = fwAlive > 0;
+    if (!fireworks.visible) return;
+    fwAlive -= dt;
+    const drag = 1 - Math.min(1, dt * .9);
+    for (let i = 0; i < NFW; i++) {
+      const i3 = i * 3;
+      if (fwLife[i] <= 0) { fwCol[i3] = fwCol[i3 + 1] = fwCol[i3 + 2] = 0; continue; }
+      fwLife[i] -= dt;
+      fwVel[i3] *= drag; fwVel[i3 + 1] = fwVel[i3 + 1] * drag - 5 * dt; fwVel[i3 + 2] *= drag;
+      fwPos[i3] += fwVel[i3] * dt; fwPos[i3 + 1] += fwVel[i3 + 1] * dt; fwPos[i3 + 2] += fwVel[i3 + 2] * dt;
+      const f = clamp(fwLife[i] / 1.1, 0, 1) * (.75 + .25 * Math.random());
+      fwCol[i3] = fwBase[i3] * f; fwCol[i3 + 1] = fwBase[i3 + 1] * f; fwCol[i3 + 2] = fwBase[i3 + 2] * f;
+    }
+    fwGeo.attributes.position.needsUpdate = fwGeo.attributes.color.needsUpdate = true;
   }
 
   // ---------- whale that surfaces to breathe ----------
@@ -1476,6 +1649,13 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     g.gain.setValueAtTime(.09, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + .09);
     s2.connect(f); f.connect(g); g.connect(ac.destination); s2.start(t0, Math.random() * 2); s2.stop(t0 + .1);
   }
+  function boom(delay) {
+    if (!ac || ac.state !== 'running') return;
+    const t0 = ac.currentTime + Math.min(delay, 3), s2 = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s2.buffer = noiseW; f.type = 'lowpass'; f.frequency.value = 260;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.55, t0 + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + 1.1);
+    s2.connect(f); f.connect(g); g.connect(ac.destination); s2.start(t0, Math.random() * 1.5); s2.stop(t0 + 1.2);
+  }
   let audT = 0;
   function updateAudio(dt, t) {
     if (!ac || ac.state !== 'running') return;
@@ -1558,7 +1738,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     g.visible = false; scene.add(g);
     return { g, glow, x: 0, z: 0, found: false, on: false };
   });
-  let trCount = 0, trNear = Infinity;
+  let trCount = 0, trNear = Infinity, trNearO = null;
   const trKey = () => 'archipielago-tesoros-' + seed;
   const trFound = () => treasures.filter(o => o.on && o.found).length;
   function placeTreasures() {
@@ -1586,7 +1766,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
       o.glow.material.opacity = clamp(1 - Math.hypot(o.x - c.x, o.z - c.z) / 160, 0, 1) * (.45 + .3 * Math.sin(t * 3 + i)) * (.6 + .6 * lightK.night);
       if (P.cam !== 'walk') return;
       const d = Math.hypot(o.x - walker.x, o.z - walker.z);
-      near = Math.min(near, d);
+      if (d < near) { near = d; trNearO = o; }
       if (d > 3) return;
       o.found = true; o.g.visible = false;
       store.set(trKey(), JSON.stringify(treasures.map((q, j) => q.on && q.found ? j : -1).filter(j => j >= 0)));
@@ -1595,6 +1775,13 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
       chime(all ? [523, 659, 784, 1047, 1319] : [784, 1047, 1319]);
     });
     trNear = near;
+    const cp = $('compass'), show = P.cam === 'walk' && near < Infinity && trFound() < trCount;
+    cp.hidden = !show;
+    if (show) {
+      const o = trNearO, rel = Math.atan2(o.x - walker.x, o.z - walker.z) - walker.yaw;
+      $('arrow').style.transform = 'rotate(' + (-rel).toFixed(3) + 'rad)';
+      $('compTxt').textContent = 'Tesoro más cercano: ' + Math.round(near) + ' m';
+    }
   }
 
   // ---------- camera ----------
@@ -1618,6 +1805,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
       if (mode === 'auto') {
         cam.theta += dt * .05; cam.radius = 290 + 70 * Math.sin(t * .11); cam.phi = .3 + .13 * Math.sin(t * .07);
         orbitPos(want); wantLook.copy(cam.target);
+        if (fwShow > 0 || fireworks.visible) { const a = fwView + .25 * Math.sin(t * .15); want.set(fwSite.x + Math.sin(a) * 175, 32, fwSite.z + Math.cos(a) * 230); wantLook.set(fwSite.x, 66, fwSite.z); }
       } else if (mode === 'boat') {
         const b = boats[0], fx = Math.sin(b.hd), fz = Math.cos(b.hd);
         let d = 30;
@@ -1643,7 +1831,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     auto: 'Vista cinemática automática. Arrastra para tomar el control.',
     orbit: mobile ? 'Arrastra con un dedo para girar, pellizca para acercar y toca dos veces para centrar la vista en un punto.' : 'Arrastra para girar, rueda o pellizco para acercar y doble clic para centrar la vista en un punto.',
     birds: 'La cámara sigue a la bandada. Cuando el halcón ataca, las aves se dispersan.',
-    walk: mobile ? 'Paseas a pie por la isla y hay 8 tesoros escondidos que brillan al acercarte: mantén pulsados los botones de abajo para andar y girar. La vista mira al frente sola; si quieres, mira alrededor con un dedo. Toca tierra en el minimapa para ir allí.' : 'Paseas a pie por la isla y hay 8 tesoros escondidos que brillan al acercarte: W S o ↑ ↓ para andar y A D o ← → para girar. Haz clic en la escena para mirar con el ratón sin arrastrar (Esc lo suelta). Si no lo mueves, la vista mira al frente sola.',
+    walk: mobile ? 'Paseas a pie por la isla y hay 8 tesoros escondidos (la flecha de abajo señala el más cercano): mantén pulsados los botones de abajo para andar y girar. La vista mira al frente sola; si quieres, mira alrededor con un dedo. Toca tierra en el minimapa para ir allí.' : 'Paseas a pie por la isla y hay 8 tesoros escondidos (la flecha de abajo señala el más cercano): W S o ↑ ↓ para andar y A D o ← → para girar. Haz clic en la escena para mirar con el ratón sin arrastrar (Esc lo suelta). Si no lo mueves, la vista mira al frente sola.',
     boat: mobile ? 'Llevas el velero de vela naranja: mantén pulsados los botones de abajo para el timón y la velocidad. Si los sueltas, sigue en piloto automático. Prueba también la regata.' : 'Llevas el velero de vela naranja: ← → o A D para el timón, ↑ ↓ o W S para la velocidad. Si lo sueltas, sigue en piloto automático. Pulsa R para una regata entre boyas.'
   };
   const camBtns = [...document.querySelectorAll('[data-cam]')], helmBtns = [...document.querySelectorAll('#helm [data-k]')];
@@ -1769,6 +1957,14 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     paintTerrain(); colorTrees(); drawMapBase();
   }
   seaBtns.forEach(b => b.addEventListener('click', () => setSeason(b.dataset.season)));
+  $('seasonFlow').addEventListener('change', () => { P.seasonFlow = $('seasonFlow').checked; });
+  const SEASON_MSG = { spring: '¡Llega la primavera!', summer: '¡Llega el verano!', autumn: '¡Llega el otoño!', winter: '¡Llega el invierno!' };
+  function dawn() {
+    if (!P.seasonFlow) return;
+    const nx = SEAS[(SEAS.indexOf(P.season) + 1) % 4];
+    setSeason(nx); banner(SEASON_MSG[nx], 2600);
+  }
+  $('fw').addEventListener('click', () => { startFireworks(); if (P.hour > 7 && P.hour < 19.5) banner('Lucen más de noche', 1800); });
   const syncUI = () => {
     ui.hour.value = P.hour; showHour();
     ui.flow.checked = P.flow;
@@ -1776,6 +1972,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     ui.birds.value = P.birds; $('birdsOut').textContent = P.birds;
     wxBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.wx === P.weather));
     seaBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.season === P.season));
+    $('seasonFlow').checked = P.seasonFlow;
     $('mapOn').checked = P.map; mini.hidden = !P.map;
   };
   ui.hour.addEventListener('input', () => { P.hour = +ui.hour.value; P.flow = false; ui.flow.checked = false; showHour(); });
@@ -1866,6 +2063,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     else if (k === 'e') setSeason(SEAS[(SEAS.indexOf(P.season) + 1) % 4]);
     else if (k === 'n') $('regen').click();
     else if (k === 'r') { if (P.cam === 'boat') toggleRace(); }
+    else if (k === 'g') startFireworks();
     else if (k === 'm') sndBtn.click();
     else if (k === 'p') $('photo').click();
     else if (k === 'f') { if (!fsBtn.hidden) fsBtn.click(); }
@@ -1929,6 +2127,9 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     race.best = getBest();
     walker.seed = -1;
     placeTreasures();
+    placeVillagers();
+    placeSheep();
+    rockets.length = 0; fwShow = 0;
     if (P.cam === 'walk') placeWalker();
     drawMapBase();
     seedIn.value = seed;
@@ -1950,7 +2151,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min((now - last) / 1000, .05), realDt = (now - last) / 1000; last = now; T += dt;
-    if (P.flow) { P.hour = (P.hour + dt * .2) % 24; uiT += dt; if (uiT > .25) { uiT = 0; ui.hour.value = P.hour; showHour(); } }
+    if (P.flow) { const h0 = P.hour; P.hour = (P.hour + dt * .2) % 24; if (h0 < 6.5 && P.hour >= 6.5) dawn(); uiT += dt; if (uiT > .25) { uiT = 0; ui.hour.value = P.hour; showHour(); } }
     const flash = updateWeather(dt, T);
     setSky(P.hour, flash);
     waterU.uTime.value = T; skyU.uTime.value = T; rainU.uTime.value = T; smokeU.uTime.value = T; ffU.uTime.value = T;
@@ -1964,6 +2165,9 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     updateBalloon(dt, T);
     updateMeteor(dt);
     updateTreasures(T);
+    updateVillagers(dt);
+    updateSheep(dt);
+    updateFireworks(dt);
     updateWalker(dt);
     updateClouds(dt);
     updateCamera(dt, T);
@@ -1974,7 +2178,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
       if (race.on) s += race.t < 0 ? ' · Preparados' : ' · ' + (race.next < NBUOY ? 'Boya ' + race.next + ' de ' + (NBUOY - 1) : 'Vuelve a la salida') + ' · ' + fmtT(race.t);
       else if (race.best !== null) s += ' · Récord: ' + fmtT(race.best);
       $('knots').textContent = s;
-    } else if (P.cam === 'walk') $('knots').textContent = 'Altura: ' + Math.max(0, Math.round(walker.y - 1.8)) + ' m · Tesoros: ' + trFound() + ' de ' + trCount + (trNear < Infinity ? ' · el más cercano a ' + Math.round(trNear) + ' m' : '');
+    } else if (P.cam === 'walk') $('knots').textContent = 'Altura: ' + Math.max(0, Math.round(walker.y - 1.8)) + ' m · Tesoros: ' + trFound() + ' de ' + trCount + '';
     miniT += dt;
     if (P.map && miniT > .05 && !app.classList.contains('clean')) { miniT = 0; drawMini(T); }
     sky.position.copy(camera.position);
