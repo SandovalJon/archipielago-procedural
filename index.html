@@ -32,6 +32,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--acc);margin:2px 0 0}
 .chk input{width:20px;height:20px;accent-color:var(--acc)}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:8px;background:rgba(255,255,255,.06);border-radius:10px;padding:4px}
 .seg.quad{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg [data-cam=walk]{grid-column:1/-1}
 button,a.btn{font:600 14px Inter,system-ui,sans-serif;color:var(--ink);background:transparent;border:0;border-radius:8px;min-height:44px;cursor:pointer;padding:0 8px;text-decoration:none;display:inline-grid;place-items:center}
 button:focus-visible,a.btn:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
@@ -102,8 +103,8 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
  <canvas id="c" tabindex="0" aria-label="Escena 3D del archipiélago. Arrastra para girar, rueda o pellizco para acercar, doble clic para centrar, flechas del teclado para mover la cámara."></canvas>
  <header id="hd">
   <h1>Archipiélago procedural</h1>
-  <p>Islas, mar, barcos, delfines, pueblos, faro, aves, tormentas y nieve, todo generado por código en tiempo real. Sin modelos, texturas ni archivos de sonido.</p>
-  <small>Versión 4.0.1 · Hecho por Claude Opus 5.5 (esfuerzo alto) en un solo archivo HTML.</small>
+  <p>Islas, mar, barcos, delfines, ballenas, pueblos, faro, aves, tormentas y nieve, todo generado por código en tiempo real. Sin modelos, texturas ni archivos de sonido.</p>
+  <small>Versión 5.0 · Hecho por Claude Opus 5.5 (esfuerzo alto) en un solo archivo HTML.</small>
  </header>
  <aside>
   <details id="ctl" open>
@@ -135,6 +136,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
      <button type="button" data-cam="orbit" aria-pressed="false">Libre</button>
      <button type="button" data-cam="birds" aria-pressed="false">Seguir aves</button>
      <button type="button" data-cam="boat" aria-pressed="false">Navegar</button>
+     <button type="button" data-cam="walk" aria-pressed="false">Pasear a pie</button>
     </div>
     <p class="hint" id="hint">Vista cinemática automática. Arrastra para tomar el control.</p>
     <label class="chk"><input type="checkbox" id="mapOn" checked> Minimapa</label>
@@ -159,7 +161,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
      <div><b id="gen">–</b><span>ms al generar</span></div>
     </div>
     <p id="res">Resolución automática</p>
-    <p id="ver">Versión 4.0.1 · <a href="https://github.com/SandovalJon/archipielago-procedural/releases">novedades de cada versión</a></p>
+    <p id="ver">Versión 5.0 · <a href="https://github.com/SandovalJon/archipielago-procedural/releases">novedades de cada versión</a></p>
     <details id="what" class="more">
      <summary>Qué pone a prueba</summary>
      <ul>
@@ -173,6 +175,9 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
       <li>Regata: seis boyas colocadas según la semilla, cronómetro y récord guardado para cada isla.</li>
       <li>Minimapa dibujado desde el mapa de alturas, con barcos, boyas y el cono de visión de la cámara.</li>
       <li>Delfines que acompañan a tu velero y rayos con ramas que se ven caer en el mar.</li>
+      <li>Paseo a pie en primera persona: la cámara sigue el relieve y no deja entrar en el agua.</li>
+      <li>Barco fantasma que repite tu mejor regata, guardado como una ruta de puntos.</li>
+      <li>Una ballena que sale a respirar con su chorro de agua, un globo aerostático y estrellas fugaces.</li>
       <li>Sonido: mar, viento, lluvia, truenos, gaviotas y grillos sintetizados al momento, sin archivos de audio.</li>
       <li>Rendimiento: la resolución baja o sube sola para mantener la fluidez.</li>
      </ul>
@@ -180,7 +185,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
     <details id="keyshelp" class="more">
      <summary>Atajos de teclado</summary>
      <ul>
-      <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> cámaras</li>
+      <li><kbd>1</kbd> a <kbd>5</kbd> cámaras · <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> navegar o andar</li>
       <li><kbd>C</kbd> clima · <kbd>E</kbd> estación · <kbd>N</kbd> islas nuevas</li>
       <li><kbd>R</kbd> regata (navegando) · <kbd>M</kbd> sonido · <kbd>P</kbd> foto</li>
       <li><kbd>F</kbd> pantalla completa · <kbd>H</kbd> ocultar la interfaz</li>
@@ -839,7 +844,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
   const dolMat = new THREE.MeshStandardMaterial({ color: '#6b7f8f', roughness: .4 });
   const dBody = new THREE.SphereGeometry(1, 12, 8); dBody.scale(.55, .6, 2.3);
   const dFin = new THREE.ConeGeometry(.35, 1.1, 4); dFin.rotateX(-.5); dFin.translate(0, .8, -.2);
-  const dTail = new THREE.ConeGeometry(.75, .9, 3); dTail.rotateX(-Math.PI / 2); dTail.scale(1, .18, 1); dTail.translate(0, 0, -2.6);
+  const dTail = new THREE.ConeGeometry(.75, .9, 3); dTail.rotateX(Math.PI / 2); dTail.scale(1, .18, 1); dTail.translate(0, 0, -2.6);
   const dSnout = new THREE.ConeGeometry(.22, .9, 6); dSnout.rotateX(Math.PI / 2); dSnout.translate(0, -.1, 2.55);
   const dolphins = Array.from({ length: 4 }, (_, i) => {
     const g = new THREE.Group();
@@ -894,12 +899,18 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     return { g, body, top, x: 0, z: 0, done: false };
   });
   const setBuoy = (o, m) => { o.body.material = o.top.material = m; };
+  const ghostMat = new THREE.MeshStandardMaterial({ color: '#a8dcff', transparent: true, opacity: .45, depthWrite: false, side: THREE.DoubleSide, roughness: .6 });
+  const ghost = new THREE.Group();
+  ghost.add(new THREE.Mesh(hullGeo, ghostMat), new THREE.Mesh(sailGeo, ghostMat), new THREE.Mesh(mastGeo, ghostMat));
+  ghost.scale.setScalar(1.15); ghost.visible = false;
+  scene.add(ghost);
   const race = { on: false, t: 0, next: 1, best: null };
   const store = {
     get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } }
   };
   const recKey = () => 'archipielago-regata-' + seed;
+  const loadGhost = () => { try { const g = JSON.parse(store.get(recKey() + '-fantasma')); return Array.isArray(g) && g.length >= 6 ? g : null; } catch (e) { return null; } };
   const getBest = () => { const v = parseFloat(store.get(recKey())); return Number.isFinite(v) ? v : null; };
   const fmtT = s => { const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1); };
   function placeBuoys() {
@@ -934,13 +945,13 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     Object.assign(b, { x, z, hd, turn: 0, sp: 0, manual: 0 });
     b.trail = Array.from({ length: WN }, () => [x, 0, z, hd]);
     buoys.forEach((o, i) => { o.done = false; o.g.visible = true; setBuoy(o, i ? buoyMat : startMat); });
-    Object.assign(race, { on: true, t: -3, next: 1, best: getBest() });
+    Object.assign(race, { on: true, t: -3, next: 1, best: getBest(), path: [], ghost: loadGhost() });
     $('race').textContent = 'Abandonar regata';
     banner('3'); chime([440]);
   }
   function endRace() {
     race.on = false;
-    column.visible = false;
+    column.visible = false; ghost.visible = false;
     buoys.forEach(o => { o.g.visible = false; });
     $('race').textContent = 'Empezar regata';
   }
@@ -953,13 +964,26 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     const c0 = Math.ceil(-prev), c1 = Math.ceil(-race.t);
     if (c1 !== c0) { if (c1 > 0) { banner(String(c1)); chime([440]); } else { banner('¡Ya!'); chime([880]); boats[0].sp = 8; } }
     const o = buoys[race.next % NBUOY], b = boats[0];
+    if (race.t >= 0) while (race.path.length / 3 <= race.t / .25) race.path.push(+b.x.toFixed(1), +b.z.toFixed(1), +b.hd.toFixed(2));
+    const G2 = race.ghost;
+    ghost.visible = false;
+    if (G2) {
+      const f = Math.max(race.t, 0) / .25, i = Math.floor(f), n = G2.length / 3;
+      if (i < n - 1) {
+        const a = i * 3, u = f - i, gx = G2[a] + (G2[a + 3] - G2[a]) * u, gz = G2[a + 1] + (G2[a + 4] - G2[a + 1]) * u;
+        let dh = G2[a + 5] - G2[a + 2]; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+        ghost.position.set(gx, waveH(gx, gz, t) - .15, gz);
+        ghost.rotation.set(0, G2[a + 2] + dh * u, 0);
+        ghost.visible = true;
+      }
+    }
     column.visible = true;
     column.position.set(o.x, waveH(o.x, o.z, t) - 1, o.z);
     if (race.t < 0 || Math.hypot(b.x - o.x, b.z - o.z) > 16) return;
     o.done = true; setBuoy(o, doneMat);
     if (race.next < NBUOY) { race.next++; chime([660, 880]); return; }
     const time = race.t, best = race.best, rec = best === null || time < best;
-    if (rec) { store.set(recKey(), time.toFixed(2)); race.best = time; }
+    if (rec) { race.path.push(+b.x.toFixed(1), +b.z.toFixed(1), +b.hd.toFixed(2)); store.set(recKey(), time.toFixed(2)); store.set(recKey() + '-fantasma', JSON.stringify(race.path)); race.best = time; }
     endRace();
     banner('¡Meta! ' + fmtT(time) + (rec ? ' · ¡Nuevo récord!' : ' · Récord ' + fmtT(best)), 4500);
     chime([523, 659, 784, 1047]);
@@ -1003,6 +1027,121 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     boltGeo.attributes.position.needsUpdate = true;
     boltGeo.setDrawRange(0, n * 6);
     return dist;
+  }
+
+  // ---------- whale that surfaces to breathe ----------
+  const whaleMat = new THREE.MeshStandardMaterial({ color: '#3b4957', roughness: .5 });
+  const wBody = new THREE.SphereGeometry(1, 18, 10); wBody.scale(2.2, 1.9, 9);
+  const wFluke = new THREE.ConeGeometry(2.8, 2.6, 3); wFluke.rotateX(Math.PI / 2); wFluke.scale(1, .16, 1); wFluke.translate(0, .3, -9.9);
+  const wFin = new THREE.ConeGeometry(.55, 1.5, 4); wFin.rotateX(-.6); wFin.translate(0, 1.9, -3.5);
+  const whale = { g: new THREE.Group(), a: Math.random() * 6.28, r: 225, wait: 8, j: 0, spout: 99 };
+  [wBody, wFluke, wFin].forEach(geo => { const m = new THREE.Mesh(geo, whaleMat); m.castShadow = true; whale.g.add(m); });
+  whale.g.visible = false;
+  scene.add(whale.g);
+  const NSP = 160, spPos = new Float32Array(NSP * 3), spVel = new Float32Array(NSP * 3);
+  const spGeo = new THREE.BufferGeometry(); spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3));
+  const spMat = new THREE.PointsMaterial({ color: '#f4f8fb', map: glowTex, size: 1.8, transparent: true, opacity: 0, depthWrite: false });
+  const spray = new THREE.Points(spGeo, spMat);
+  spray.frustumCulled = false; spray.visible = false;
+  scene.add(spray);
+  function updateWhale(dt, t) {
+    const w = whale;
+    w.a += dt * 2.6 / w.r;
+    const x = Math.cos(w.a) * w.r, z = Math.sin(w.a) * w.r, hd = Math.atan2(-Math.sin(w.a), Math.cos(w.a));
+    w.wait -= dt;
+    if (w.wait < 0 && !w.j && groundH(x, z) < -12) { w.j = 1e-4; w.spout = -1; moan(); }
+    if (w.j) {
+      w.j += dt / 10;
+      if (w.j >= 1) { w.j = 0; w.wait = 20 + Math.random() * 25; }
+    }
+    w.g.visible = !!w.j;
+    if (w.j) {
+      const j = w.j, sea = waveH(x, z, t);
+      w.g.position.set(x, sea - 2.6 + 2.2 * Math.sin(Math.PI * j), z);
+      const pitch = Math.atan2(2.2 * Math.PI * Math.cos(Math.PI * j) / 10, 2.6);
+      w.g.rotation.set(-pitch + smooth(.7, .95, j) * .6, hd, 0, 'YXZ');
+      if (w.spout < 0 && j > .32) {
+        w.spout = 0;
+        const hx = x + Math.sin(hd) * 5.5, hz = z + Math.cos(hd) * 5.5, wind = rainU.uWind.value;
+        for (let i = 0; i < NSP; i++) {
+          spPos.set([hx, sea + .8, hz], i * 3);
+          spVel.set([(Math.random() - .5) * 2.4 + wind.x * .08, 10 + Math.random() * 6, (Math.random() - .5) * 2.4 + wind.y * .08], i * 3);
+        }
+      }
+    }
+    if (w.spout >= 0 && w.spout < 3.2) {
+      w.spout += dt;
+      for (let i = 0; i < NSP * 3; i += 3) {
+        spVel[i + 1] -= 7 * dt;
+        spPos[i] += spVel[i] * dt; spPos[i + 1] += spVel[i + 1] * dt; spPos[i + 2] += spVel[i + 2] * dt;
+      }
+      spGeo.attributes.position.needsUpdate = true;
+      spMat.opacity = .75 * (1 - w.spout / 3.2);
+    }
+    spray.visible = w.spout >= 0 && w.spout < 3.2;
+  }
+
+  // ---------- hot-air balloon ----------
+  const balloon = new THREE.Group();
+  { let eg = new THREE.SphereGeometry(7, 24, 14);
+    const ep = eg.attributes.position;
+    for (let i = 0; i < ep.count; i++) { const y = ep.getY(i); if (y < 0) { const k = 1 + y / 7 * .55; ep.setXYZ(i, ep.getX(i) * k, y * 1.3, ep.getZ(i) * k); } }
+    eg = eg.toNonIndexed(); eg.computeVertexNormals();
+    const q = eg.attributes.position, col = new Float32Array(q.count * 3), A = new THREE.Color('#ff5a36'), B = new THREE.Color('#f2f0ea'), Y = new THREE.Color('#ffc23d');
+    for (let i = 0; i < q.count; i += 3) {
+      const cx = q.getX(i) + q.getX(i + 1) + q.getX(i + 2), cy = (q.getY(i) + q.getY(i + 1) + q.getY(i + 2)) / 3, cz = q.getZ(i) + q.getZ(i + 1) + q.getZ(i + 2);
+      const c = cy > 5.2 ? Y : (Math.floor((Math.atan2(cz, cx) + Math.PI) / (Math.PI * 2) * 12) % 2 ? A : B);
+      for (let k = 0; k < 3; k++) col.set([c.r, c.g, c.b], (i + k) * 3);
+    }
+    eg.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const env = new THREE.Mesh(eg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .75 }));
+    const basket = new THREE.Mesh(new THREE.BoxGeometry(2, 1.5, 2), new THREE.MeshStandardMaterial({ color: '#7a5230', roughness: .9 }));
+    basket.position.y = -12.6;
+    const ropes = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array([
+      -.9, -11.9, -.9, -1.3, -8.9, -1.3, .9, -11.9, -.9, 1.3, -8.9, -1.3, -.9, -11.9, .9, -1.3, -8.9, 1.3, .9, -11.9, .9, 1.3, -8.9, 1.3]), 3)), new THREE.LineBasicMaterial({ color: '#2a2f36' }));
+    env.castShadow = basket.castShadow = true;
+    balloon.add(env, basket, ropes); }
+  const burner = new THREE.Sprite(glowMat()); burner.position.y = -10.2; burner.scale.setScalar(7);
+  balloon.add(burner);
+  scene.add(balloon);
+  const bal = { x: -150 + Math.random() * 300, z: (Math.random() - .5) * 300 };
+  function updateBalloon(dt, t) {
+    bal.x += (2.2 + 4 * wx.storm) * dt;
+    if (bal.x > 340) { bal.x = -340; bal.z = (Math.random() - .5) * 300; }
+    balloon.visible = wx.storm < .35;
+    balloon.position.set(bal.x, 96 + Math.sin(t * .23) * 4, bal.z);
+    balloon.rotation.y = t * .05;
+    burner.material.opacity = (.25 + .75 * lightK.night) * (Math.sin(t * .7) > .6 ? .9 + .1 * Math.sin(t * 40) : .15);
+  }
+
+  // ---------- shooting stars ----------
+  const metGeo = new THREE.BufferGeometry();
+  metGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+  metGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array([1, 1, 1, 0, 0, 0]), 3));
+  const metMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+  const meteor = new THREE.Line(metGeo, metMat);
+  meteor.frustumCulled = false; meteor.visible = false;
+  scene.add(meteor);
+  const met = { life: 0, next: 4, p: new THREE.Vector3(), v: new THREE.Vector3() };
+  function updateMeteor(dt) {
+    const on = skyU.uStars.value;
+    met.next -= dt;
+    if (met.life <= 0 && met.next < 0 && on > .5) {
+      met.next = 3 + Math.random() * 9; met.life = .9;
+      camera.getWorldDirection(vD);
+      const az = Math.atan2(vD.z, vD.x) + (Math.random() - .5) * 1.4 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect), el = Math.max(.06 + Math.random() * .12, Math.asin(clamp(vD.y, -1, 1)) + camera.fov * Math.PI / 360 * (.25 + Math.random() * .55)), tz = az + (Math.random() < .5 ? 1.57 : -1.57);
+      met.p.set(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el)).multiplyScalar(1500);
+      met.v.set(Math.cos(tz) * 600, -200, Math.sin(tz) * 600);
+    }
+    meteor.visible = met.life > 0;
+    if (!meteor.visible) return;
+    met.life -= dt;
+    met.p.addScaledVector(met.v, dt);
+    const a = metGeo.attributes.position.array, c = camera.position;
+    a[0] = c.x + met.p.x; a[1] = c.y + met.p.y; a[2] = c.z + met.p.z;
+    a[3] = a[0] - met.v.x * .22; a[4] = a[1] - met.v.y * .22; a[5] = a[2] - met.v.z * .22;
+    metGeo.attributes.position.needsUpdate = true;
+    metMat.opacity = Math.sin(Math.PI * clamp(1 - met.life / .9, 0, 1)) * on;
   }
 
   // ---------- clouds (instanced) ----------
@@ -1286,6 +1425,14 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
       o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + .65);
     });
   }
+  function moan() {
+    if (!ac || ac.state !== 'running') return;
+    const t0 = ac.currentTime + .1, o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(150, t0); o.frequency.linearRampToValueAtTime(210, t0 + 1.2); o.frequency.exponentialRampToValueAtTime(95, t0 + 3);
+    f.type = 'lowpass'; f.frequency.value = 420; f.Q.value = 6;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.07, t0 + .6); g.gain.exponentialRampToValueAtTime(.001, t0 + 3.2);
+    o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 3.3);
+  }
   let audT = 0;
   function updateAudio(dt, t) {
     if (!ac || ac.state !== 'running') return;
@@ -1309,6 +1456,31 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     } catch (e) { sndBtn.textContent = 'Sin sonido'; sndBtn.disabled = true; }
   });
 
+  // ---------- walking on the islands ----------
+  const walker = { x: 0, z: 0, y: 5, yaw: 0, pitch: .2, step: 0, seed: -1 };
+  function placeWalker() {
+    const lx = lh.position.x, lz = lh.position.z;
+    let best = null;
+    for (let d = 26; d >= 8 && !best; d -= 6) for (let k = 0; k < 24; k++) {
+      const a = k / 24 * 6.28, x = lx + Math.sin(a) * d, z = lz + Math.cos(a) * d, h = groundH(x, z);
+      if (h > 2.5 && (!best || h > best[2])) best = [x, z, h];
+    }
+    if (!best) best = [lx, lz, Math.max(groundH(lx, lz), 0)];
+    walker.x = best[0]; walker.z = best[1]; walker.y = best[2] + 1.8;
+    walker.yaw = Math.atan2(lx - best[0], lz - best[1]); walker.pitch = .28; walker.seed = seed;
+  }
+  function updateWalker(dt) {
+    if (P.cam !== 'walk') return;
+    const turn = (keys.has('left') ? 1 : 0) - (keys.has('right') ? 1 : 0), fwd = (keys.has('up') ? 1 : 0) - (keys.has('down') ? 1 : 0);
+    walker.yaw += turn * dt * 1.6;
+    if (fwd) {
+      const sp = fwd * (fwd > 0 ? 7 : 4), nx = walker.x + Math.sin(walker.yaw) * sp * dt, nz = walker.z + Math.cos(walker.yaw) * sp * dt;
+      if (groundH(nx, nz) > .8 && Math.abs(nx) < S / 2 - 4 && Math.abs(nz) < S / 2 - 4) { walker.x = nx; walker.z = nz; walker.step += dt * 9; }
+    }
+    const gy = groundH(walker.x, walker.z) + 1.8 + (fwd ? Math.sin(walker.step) * .07 : 0);
+    walker.y += (gy - walker.y) * Math.min(1, dt * 10);
+  }
+
   // ---------- camera ----------
   const cam = { theta: .6, phi: .42, radius: 330, target: new THREE.Vector3(0, 6, 0) };
   const tgtGoal = new THREE.Vector3(0, 6, 0);
@@ -1318,6 +1490,13 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
   function updateCamera(dt, t) {
     const mode = P.cam === 'birds' && P.birds === 0 ? 'auto' : P.cam;
     cam.target.lerp(tgtGoal, 1 - Math.exp(-dt * 4));
+    if (mode === 'walk') {
+      const cp = Math.cos(walker.pitch);
+      camera.position.set(walker.x, walker.y, walker.z);
+      lookCur.set(walker.x + Math.sin(walker.yaw) * cp * 10, walker.y + Math.sin(walker.pitch) * 10, walker.z + Math.cos(walker.yaw) * cp * 10);
+      camera.lookAt(lookCur);
+      return;
+    }
     if (mode === 'orbit') { camera.position.copy(orbitPos(want)); lookCur.copy(cam.target); }
     else {
       if (mode === 'auto') {
@@ -1348,9 +1527,10 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     auto: 'Vista cinemática automática. Arrastra para tomar el control.',
     orbit: mobile ? 'Arrastra con un dedo para girar, pellizca para acercar y toca dos veces para centrar la vista en un punto.' : 'Arrastra para girar, rueda o pellizco para acercar y doble clic para centrar la vista en un punto.',
     birds: 'La cámara sigue a la bandada. Cuando el halcón ataca, las aves se dispersan.',
+    walk: mobile ? 'Paseas a pie por la isla: mantén pulsados los botones de abajo para andar y girar, y arrastra con un dedo para mirar alrededor. Toca tierra en el minimapa para ir allí.' : 'Paseas a pie por la isla: W S o ↑ ↓ para andar, A D o ← → para girar y arrastra para mirar alrededor. Haz clic en tierra en el minimapa para ir allí.',
     boat: mobile ? 'Llevas el velero de vela naranja: mantén pulsados los botones de abajo para el timón y la velocidad. Si los sueltas, sigue en piloto automático. Prueba también la regata.' : 'Llevas el velero de vela naranja: ← → o A D para el timón, ↑ ↓ o W S para la velocidad. Si lo sueltas, sigue en piloto automático. Pulsa R para una regata entre boyas.'
   };
-  const camBtns = [...document.querySelectorAll('[data-cam]')];
+  const camBtns = [...document.querySelectorAll('[data-cam]')], helmBtns = [...document.querySelectorAll('#helm [data-k]')];
   function setCam(m) {
     if (m === 'orbit' && P.cam !== 'orbit') {
       want.copy(camera.position).sub(cam.target);
@@ -1362,8 +1542,13 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     P.cam = m;
     camBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.cam === m));
     $('hint').textContent = HINT[m];
-    $('helm').hidden = m !== 'boat';
-    if (m !== 'boat') { keys.clear(); if (race.on) endRace(); }
+    $('helm').hidden = m !== 'boat' && m !== 'walk';
+    $('race').hidden = m !== 'boat';
+    const lab = m === 'walk' ? [['← Girar', 'Girar a la izquierda'], ['Avanzar', 'Avanzar'], ['Atrás', 'Retroceder'], ['Girar →', 'Girar a la derecha']] : [['← Babor', 'Girar a babor'], ['Más', 'Más velocidad'], ['Menos', 'Menos velocidad'], ['Estribor →', 'Girar a estribor']];
+    helmBtns.forEach((b, i) => { b.textContent = lab[i][0]; b.setAttribute('aria-label', lab[i][1]); });
+    keys.clear();
+    if (m !== 'boat' && race.on) endRace();
+    if (m === 'walk' && walker.seed !== seed) placeWalker();
   }
   camBtns.forEach(b => b.addEventListener('click', () => { setCam(b.dataset.cam); if (mobile) $('ctl').open = false; }));
 
@@ -1375,30 +1560,31 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     if (P.cam === 'boat') return;
     canvas.setPointerCapture(e.pointerId);
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    setCam('orbit');
+    if (P.cam !== 'walk') setCam('orbit');
     if (ptrs.size === 2) { pinch0 = pdist(); r0 = cam.radius; }
     canvas.style.cursor = 'grabbing';
   });
   canvas.addEventListener('pointermove', e => {
     const p = ptrs.get(e.pointerId);
     if (!p) return;
-    if (ptrs.size === 1) { cam.theta -= (e.clientX - p.x) * .006; cam.phi = clamp(cam.phi + (e.clientY - p.y) * .005, .06, 1.45); }
+    if (ptrs.size === 1 && P.cam === 'walk') { walker.yaw += (e.clientX - p.x) * .004; walker.pitch = clamp(walker.pitch + (e.clientY - p.y) * .004, -1.2, 1.2); }
+    else if (ptrs.size === 1) { cam.theta -= (e.clientX - p.x) * .006; cam.phi = clamp(cam.phi + (e.clientY - p.y) * .005, .06, 1.45); }
     p.x = e.clientX; p.y = e.clientY;
-    if (ptrs.size === 2) cam.radius = clamp(r0 * pinch0 / pdist(), 40, 520);
+    if (ptrs.size === 2 && P.cam !== 'walk') cam.radius = clamp(r0 * pinch0 / pdist(), 40, 520);
   });
   const up = e => {
     const wasOne = ptrs.size <= 1;
     ptrs.delete(e.pointerId); if (!ptrs.size) canvas.style.cursor = 'grab';
-    if (e.type !== 'pointerup' || P.cam === 'boat' || e.pointerType !== 'touch' || !wasOne || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12 || performance.now() - down.t > 350) return;
+    if (e.type !== 'pointerup' || P.cam === 'boat' || P.cam === 'walk' || e.pointerType !== 'touch' || !wasOne || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12 || performance.now() - down.t > 350) return;
     const now = performance.now();
     if (lastTap && now - lastTap.t < 380 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) { lastTap = null; focusAt(e.clientX, e.clientY); }
     else lastTap = { x: e.clientX, y: e.clientY, t: now };
   };
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', e => { e.preventDefault(); setCam('orbit'); cam.radius = clamp(cam.radius * Math.exp(e.deltaY * .001), 40, 520); }, { passive: false });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); if (P.cam === 'walk') return; setCam('orbit'); cam.radius = clamp(cam.radius * Math.exp(e.deltaY * .001), 40, 520); }, { passive: false });
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  canvas.addEventListener('dblclick', e => { if (P.cam !== 'boat') focusAt(e.clientX, e.clientY); });
+  canvas.addEventListener('dblclick', e => { if (P.cam !== 'boat' && P.cam !== 'walk') focusAt(e.clientX, e.clientY); });
   function focusAt(x, y) {
     const rc = canvas.getBoundingClientRect();
     ndc.set((x - rc.left) / rc.width * 2 - 1, -((y - rc.top) / rc.height) * 2 + 1);
@@ -1410,7 +1596,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     cam.radius = Math.min(cam.radius, 160);
   }
   canvas.addEventListener('keydown', e => {
-    if (P.cam === 'boat') return;
+    if (P.cam === 'boat' || P.cam === 'walk') return;
     const k = { ArrowLeft: [.08, 0, 1], ArrowRight: [-.08, 0, 1], ArrowUp: [0, .05, 1], ArrowDown: [0, -.05, 1], '+': [0, 0, .9], '=': [0, 0, .9], '-': [0, 0, 1.1] }[e.key];
     if (!k) return;
     e.preventDefault(); setCam('orbit');
@@ -1421,7 +1607,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
   const KEYMAP = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down' };
   const typing = e => /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
   addEventListener('keydown', e => {
-    if (P.cam !== 'boat' || typing(e) || !KEYMAP[e.key]) return;
+    if ((P.cam !== 'boat' && P.cam !== 'walk') || typing(e) || !KEYMAP[e.key]) return;
     e.preventDefault(); keys.add(KEYMAP[e.key]);
   });
   addEventListener('keyup', e => { if (KEYMAP[e.key]) keys.delete(KEYMAP[e.key]); });
@@ -1511,6 +1697,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
       if (nx) { mctx.beginPath(); mctx.arc(X(o.x), X(o.z), (6 + 2 * Math.sin(t * 6)) * d, 0, 6.3); mctx.strokeStyle = '#ff5a36'; mctx.lineWidth = 2 * d; mctx.stroke(); }
       dot(o.x, o.z, 3, o.done ? '#4caf7a' : i ? '#ffb02e' : '#ffffff');
     });
+    if (ghost.visible) dot(ghost.position.x, ghost.position.z, 3, '#a8dcff');
     for (let i = NBOAT - 1; i >= 0; i--) {
       const b = boats[i];
       if (i) { dot(b.x, b.z, 2.2, '#f4f1ea'); continue; }
@@ -1528,6 +1715,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
   mini.addEventListener('click', e => {
     if (P.cam === 'boat') return;
     const rc = mini.getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width * S - S / 2, z = (e.clientY - rc.top) / rc.height * S - S / 2;
+    if (P.cam === 'walk') { if (groundH(x, z) > .8) { walker.x = x; walker.z = z; walker.y = groundH(x, z) + 1.8; } return; }
     setCam('orbit');
     tgtGoal.set(x, Math.max(groundH(x, z), 0) + 2, z);
     cam.radius = Math.min(cam.radius, 200);
@@ -1539,7 +1727,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e) || !$('shot').hidden) return;
     const k = e.key.toLowerCase();
-    if (['1', '2', '3', '4'].includes(k)) setCam(['auto', 'orbit', 'birds', 'boat'][+k - 1]);
+    if (['1', '2', '3', '4', '5'].includes(k)) setCam(['auto', 'orbit', 'birds', 'boat', 'walk'][+k - 1]);
     else if (k === 'c') setWx(['clear', 'cloudy', 'storm'][(['clear', 'cloudy', 'storm'].indexOf(P.weather) + 1) % 3]);
     else if (k === 'e') setSeason(SEAS[(SEAS.indexOf(P.season) + 1) % 4]);
     else if (k === 'n') $('regen').click();
@@ -1592,6 +1780,8 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     resetBirds();
     if (race.on) endRace();
     race.best = getBest();
+    walker.seed = -1;
+    if (P.cam === 'walk') placeWalker();
     drawMapBase();
     seedIn.value = seed;
     $('seedInfo').textContent = trees.count.toLocaleString('es') + ' árboles · ' + walls.count + ' casas · ' + NBOAT + ' barcos';
@@ -1622,6 +1812,10 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     updateBoats(dt, T);
     updateDolphins(dt, T);
     updateRace(dt, T);
+    updateWhale(dt, T);
+    updateBalloon(dt, T);
+    updateMeteor(dt);
+    updateWalker(dt);
     updateClouds(dt);
     updateCamera(dt, T);
     updateAudio(dt, T);
@@ -1631,7 +1825,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
       if (race.on) s += race.t < 0 ? ' · Preparados' : ' · ' + (race.next < NBUOY ? 'Boya ' + race.next + ' de ' + (NBUOY - 1) : 'Vuelve a la salida') + ' · ' + fmtT(race.t);
       else if (race.best !== null) s += ' · Récord: ' + fmtT(race.best);
       $('knots').textContent = s;
-    }
+    } else if (P.cam === 'walk') $('knots').textContent = 'Altura: ' + Math.max(0, Math.round(walker.y - 1.8)) + ' m sobre el mar';
     miniT += dt;
     if (P.map && miniT > .05 && !app.classList.contains('clean')) { miniT = 0; drawMini(T); }
     sky.position.copy(camera.position);
