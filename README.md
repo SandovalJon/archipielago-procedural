@@ -4,7 +4,7 @@
 
 Escena 3D interactiva en el navegador: islas, mar, barcos con estela, un velero que puedes pilotar, pueblos con humo, un faro, una bandada de aves perseguida por un halcón, luciérnagas, aurora, arcoíris y tormentas, todo generado por código en tiempo real. No usa modelos, texturas ni archivos de sonido; todo está en un solo archivo, `index.html`, con [three.js](https://threejs.org/) r128 cargado desde cdnjs.
 
-**Versión actual: 3.1** · Hecho por Claude Opus 5.5 (esfuerzo alto).
+**Versión actual: 3.2** · Hecho por Claude Opus 5.5 (esfuerzo alto).
 
 ## Cómo abrirlo
 
@@ -23,6 +23,8 @@ Abre `index.html` en un navegador moderno con conexión a internet (para cargar 
 - **Sonido**: mar, viento, lluvia, truenos, gaviotas y grillos sintetizados.
 - **Foto**: captura la escena para guardarla.
 - **Ocultar** (tecla H) para capturas limpias.
+- **Pantalla completa**, si el navegador lo permite.
+- **En el móvil**: un dedo para girar, pellizco para acercar y doble toque para centrar; en *Navegar*, botones grandes para el timón.
 - **Semilla**: cada archipiélago tiene un número. Escribe uno y pulsa *Ir*, genera islas nuevas o copia el enlace para compartir esa isla exacta (`#semilla-123456`).
 
 ## Qué hay dentro
@@ -42,6 +44,7 @@ Abre `index.html` en un navegador moderno con conexión a internet (para cargar 
 
 | Versión | Novedades |
 | --- | --- |
+| 3.2 | Adaptada al móvil: panel como hoja inferior que se cierra sola, timón con botones grandes, doble toque para centrar, pantalla completa, márgenes para la muesca y menos carga gráfica en teléfonos. La cámara del barco ya no se mete en la costa. |
 | 3.1 | Número de versión visible en la página y enlace a las novedades. |
 | 3.0 | Velero pilotable, estelas de los barcos, halcón que caza a la bandada, luciérnagas, humo de chimeneas, aurora, arcoíris, gaviotas y grillos, fotos y semillas para compartir por enlace. |
 | 2.0 | Clima con nubes y tormentas (lluvia, rayos, viento), barcos que flotan sobre las olas, pueblos con ventanas encendidas, sonido sintetizado, hasta 1 000 aves, doble clic para centrar la vista y resolución automática. |
