@@ -51,16 +51,20 @@ button:focus-visible,a.btn:focus-visible,summary:focus-visible,input:focus-visib
 #ver{font-size:13px;color:var(--muted);margin:4px 0 0}
 #ver a{color:var(--ink)}
 .hint{font-size:13px;color:var(--muted);margin:10px 0 0}
-#what{margin-top:12px;border-top:1px solid var(--line)}
-#what summary{padding:12px 0}
-#what ul{margin:0;padding-left:18px;font-size:14px;color:#d4e1ea}
-#what li{margin-bottom:6px}
+.more{margin-top:12px;border-top:1px solid var(--line)}
+.more summary{padding:12px 0}
+.more ul{margin:0;padding-left:18px;font-size:14px;color:#d4e1ea}
+.more li{margin-bottom:6px}
+kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);border-radius:5px;padding:1px 6px}
 #helm{position:absolute;left:50%;transform:translateX(-50%);bottom:20px;display:grid;grid-template-columns:repeat(4,auto);gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;touch-action:none;user-select:none;-webkit-user-select:none}
 #helm button{background:rgba(255,255,255,.08);min-width:64px}
 #helm button.on{background:var(--acc);color:#fff}
 #knots{grid-column:1/-1;text-align:center;font-size:13px;padding-bottom:2px}
+#helm #race{grid-column:1/-1;background:#f2f0ea;color:#10223a}
+#mini{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:16px;width:168px;height:168px;border-radius:12px;border:1px solid var(--line);background:#0b1a28;cursor:crosshair;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+#banner{position:absolute;left:50%;top:40%;transform:translateX(-50%);font:600 clamp(30px,6vw,64px)/1.1 Outfit,Inter,sans-serif;text-align:center;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.6),0 0 24px rgba(0,0,0,.4);width:max-content;max-width:90%}
 #show{position:absolute;right:16px;bottom:16px;display:none;background:rgba(9,22,34,.7);border:1px solid var(--line);padding:0 14px}
-#app.clean #hd,#app.clean aside,#app.clean #helm{display:none}
+#app.clean #hd,#app.clean aside,#app.clean #helm,#app.clean #mini{display:none}
 #app.clean #show{display:inline-grid}
 #shot{position:absolute;inset:0;background:rgba(3,8,14,.8);display:grid;place-items:center;padding:16px}
 #shot figure{margin:0;display:grid;gap:10px;justify-items:center;max-width:100%}
@@ -80,13 +84,15 @@ button:focus-visible,a.btn:focus-visible,summary:focus-visible,input:focus-visib
  #helm button{min-width:0;min-height:56px;font-size:15px}
  #app.panelopen #helm{display:none}
  #show{bottom:max(16px,env(safe-area-inset-bottom,0px))}
+ #mini{top:calc(max(12px,env(safe-area-inset-top,0px)) + 44px);bottom:auto;left:max(10px,env(safe-area-inset-left,0px));width:100px;height:100px}
 }
 @media(max-height:500px) and (orientation:landscape){
  h1{font-size:28px;margin:0}
  #hd p,#hd small{display:none}
  aside{top:max(10px,env(safe-area-inset-top,0px));bottom:auto;left:auto;right:max(10px,env(safe-area-inset-right,0px));width:300px;max-height:calc(100% - 20px)}
  #helm{left:max(12px,env(safe-area-inset-left,0px));right:auto;bottom:12px;transform:none;width:min(440px,calc(100% - 340px));grid-template-columns:repeat(4,minmax(0,1fr))}
- #helm button{min-width:0;min-height:52px}
+ #helm button{min-width:0;min-height:48px}
+ #mini{top:56px;bottom:auto;left:max(12px,env(safe-area-inset-left,0px));width:96px;height:96px}
 }
 @media(prefers-reduced-motion:reduce){#load{transition:none}}
 </style>
@@ -96,8 +102,8 @@ button:focus-visible,a.btn:focus-visible,summary:focus-visible,input:focus-visib
  <canvas id="c" tabindex="0" aria-label="Escena 3D del archipiélago. Arrastra para girar, rueda o pellizco para acercar, doble clic para centrar, flechas del teclado para mover la cámara."></canvas>
  <header id="hd">
   <h1>Archipiélago procedural</h1>
-  <p>Islas, mar, barcos, pueblos, faro, aves y tormentas, todo generado por código en tiempo real. Sin modelos, texturas ni archivos de sonido.</p>
-  <small>Versión 3.2 · Hecho por Claude Opus 5.5 (esfuerzo alto) en un solo archivo HTML.</small>
+  <p>Islas, mar, barcos, delfines, pueblos, faro, aves, tormentas y nieve, todo generado por código en tiempo real. Sin modelos, texturas ni archivos de sonido.</p>
+  <small>Versión 4.0 · Hecho por Claude Opus 5.5 (esfuerzo alto) en un solo archivo HTML.</small>
  </header>
  <aside>
   <details id="ctl" open>
@@ -112,6 +118,13 @@ button:focus-visible,a.btn:focus-visible,summary:focus-visible,input:focus-visib
      <button type="button" data-wx="cloudy" aria-pressed="false">Nublado</button>
      <button type="button" data-wx="storm" aria-pressed="false">Tormenta</button>
     </div>
+    <div class="row"><span class="lbl">Estación</span></div>
+    <div class="seg quad" role="group" aria-label="Estación">
+     <button type="button" data-season="spring" aria-pressed="false">Primavera</button>
+     <button type="button" data-season="summer" aria-pressed="true">Verano</button>
+     <button type="button" data-season="autumn" aria-pressed="false">Otoño</button>
+     <button type="button" data-season="winter" aria-pressed="false">Invierno</button>
+    </div>
     <div class="row"><label for="waves">Oleaje</label><output id="wavesOut">1.0</output></div>
     <input type="range" id="waves" min="0" max="2.5" step="0.05" value="1">
     <div class="row"><label for="birds">Aves</label><output id="birdsOut">220</output></div>
@@ -124,6 +137,7 @@ button:focus-visible,a.btn:focus-visible,summary:focus-visible,input:focus-visib
      <button type="button" data-cam="boat" aria-pressed="false">Navegar</button>
     </div>
     <p class="hint" id="hint">Vista cinemática automática. Arrastra para tomar el control.</p>
+    <label class="chk"><input type="checkbox" id="mapOn" checked> Minimapa</label>
     <div class="three">
      <button type="button" id="snd" aria-pressed="false">Sonido</button>
      <button type="button" id="photo">Foto</button>
@@ -145,8 +159,8 @@ button:focus-visible,a.btn:focus-visible,summary:focus-visible,input:focus-visib
      <div><b id="gen">–</b><span>ms al generar</span></div>
     </div>
     <p id="res">Resolución automática</p>
-    <p id="ver">Versión 3.2 · <a href="https://github.com/SandovalJon/archipielago-procedural/releases">novedades de cada versión</a></p>
-    <details id="what">
+    <p id="ver">Versión 4.0 · <a href="https://github.com/SandovalJon/archipielago-procedural/releases">novedades de cada versión</a></p>
+    <details id="what" class="more">
      <summary>Qué pone a prueba</summary>
      <ul>
       <li>Terreno: ruido fractal con deformación de dominio sobre 66 000 vértices, coloreado por altura y pendiente.</li>
@@ -155,8 +169,21 @@ button:focus-visible,a.btn:focus-visible,summary:focus-visible,input:focus-visib
       <li>Cielo y clima: sol, luna, estrellas, aurora en noches claras y arcoíris tras la tormenta; lluvia, rayos, viento y mar bravo.</li>
       <li>Bandada: hasta 1 000 aves con el algoritmo boids sobre una rejilla espacial, que se dispersan cuando las caza un halcón.</li>
       <li>Vida: pueblos con humo en las chimeneas y ventanas que se encienden, luciérnagas de noche y miles de árboles con sombras.</li>
+      <li>Estaciones: el terreno y los árboles se repintan al momento; en invierno nieva y la nieve cubre las islas.</li>
+      <li>Regata: seis boyas colocadas según la semilla, cronómetro y récord guardado para cada isla.</li>
+      <li>Minimapa dibujado desde el mapa de alturas, con barcos, boyas y el cono de visión de la cámara.</li>
+      <li>Delfines que acompañan a tu velero y rayos con ramas que se ven caer en el mar.</li>
       <li>Sonido: mar, viento, lluvia, truenos, gaviotas y grillos sintetizados al momento, sin archivos de audio.</li>
       <li>Rendimiento: la resolución baja o sube sola para mantener la fluidez.</li>
+     </ul>
+    </details>
+    <details id="keyshelp" class="more">
+     <summary>Atajos de teclado</summary>
+     <ul>
+      <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> cámaras</li>
+      <li><kbd>C</kbd> clima · <kbd>E</kbd> estación · <kbd>N</kbd> islas nuevas</li>
+      <li><kbd>R</kbd> regata (navegando) · <kbd>M</kbd> sonido · <kbd>P</kbd> foto</li>
+      <li><kbd>F</kbd> pantalla completa · <kbd>H</kbd> ocultar la interfaz</li>
      </ul>
     </details>
    </div>
@@ -168,7 +195,10 @@ button:focus-visible,a.btn:focus-visible,summary:focus-visible,input:focus-visib
   <button type="button" data-k="down" aria-label="Menos velocidad">Menos</button>
   <button type="button" data-k="right" aria-label="Girar a estribor">Estribor →</button>
   <output id="knots">–</output>
+  <button type="button" id="race">Empezar regata</button>
  </div>
+ <canvas id="mini" aria-label="Minimapa. Haz clic en un punto para llevar allí la cámara."></canvas>
+ <div id="banner" role="status" hidden></div>
  <button type="button" id="show">Mostrar interfaz</button>
  <div id="shot" hidden role="dialog" aria-modal="true" aria-label="Foto de la escena">
   <figure>
@@ -208,7 +238,9 @@ function init(st) {
     waves: st.waves ?? 1,
     birds: st.birds ?? (mobile ? 120 : 220),
     cam: st.cam ?? (reduce ? 'orbit' : 'auto'),
-    weather: st.weather ?? 'clear'
+    weather: st.weather ?? 'clear',
+    season: st.season ?? 'summer',
+    map: st.map ?? true
   };
   window.claude?.hot?.snapshot?.(() => ({ seed, ...P }));
 
@@ -304,6 +336,13 @@ function init(st) {
     deep: new THREE.Color('#355457'), wet: new THREE.Color('#b39b68'), sand: new THREE.Color('#e6d29a'),
     grass: new THREE.Color('#5f9642'), forest: new THREE.Color('#2f5d2a'), rock: new THREE.Color('#7b7166'), snow: new THREE.Color('#f3f6f8')
   };
+  const SEASON = {
+    spring: { grass: '#6cab45', forest: '#2f6a2c', sn: 42 },
+    summer: { grass: '#5f9642', forest: '#2f5d2a', sn: 47 },
+    autumn: { grass: '#8d9444', forest: '#5b5a2b', sn: 44 },
+    winter: { grass: '#e2e9ed', forest: '#b4c2c1', sn: 7 }
+  };
+  let SN = 47;
   function paint(c, h, ny, v) {
     if (h < -6) c.copy(C.deep);
     else if (h < .3) c.copy(C.deep).lerp(C.wet, (h + 6) / 6.3);
@@ -312,7 +351,7 @@ function init(st) {
     else if (h < 34) c.copy(C.grass).lerp(C.forest, clamp((h - 6) / 26, 0, 1));
     else c.copy(C.forest).lerp(C.rock, clamp((h - 34) / 10, 0, 1));
     if (h > 2.4 && ny < .7) c.lerp(C.rock, clamp((.7 - ny) / .14, 0, 1));
-    const sn = 47 + v * 120;
+    const sn = SN + v * 120;
     if (h > sn) c.lerp(C.snow, clamp((h - sn) / 4, 0, 1) * (ny > .62 ? 1 : .35));
     c.offsetHSL(0, 0, v);
   }
@@ -330,16 +369,23 @@ function init(st) {
     pos.needsUpdate = true;
     tGeo.computeVertexNormals();
     tGeo.computeBoundingSphere();
-    const nor = tGeo.attributes.normal, col = tGeo.attributes.color, c = new THREE.Color();
+    for (let i = 0; i < G * G; i++) {
+      hData[i * 4] = clamp((heights[i] + 40) / 120, 0, 1) * 255;
+      hData[i * 4 + 3] = 255;
+    }
+    hTex.needsUpdate = true;
+    paintTerrain();
+  }
+  function paintTerrain() {
+    const se = SEASON[P.season];
+    C.grass.set(se.grass); C.forest.set(se.forest); SN = se.sn;
+    const pos = tGeo.attributes.position, nor = tGeo.attributes.normal, col = tGeo.attributes.color, c = new THREE.Color();
     for (let i = 0; i < G * G; i++) {
       const x = pos.getX(i), z = pos.getZ(i), v = vn(x * .15, z * .15) * .1 - .05;
       paint(c, heights[i], nor.getY(i), v);
       col.setXYZ(i, c.r, c.g, c.b);
-      hData[i * 4] = clamp((heights[i] + 40) / 120, 0, 1) * 255;
-      hData[i * 4 + 3] = 255;
     }
     col.needsUpdate = true;
-    hTex.needsUpdate = true;
   }
 
   // ---------- sky (sun, moon, stars, aurora, rainbow) ----------
@@ -466,6 +512,19 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
   rain.frustumCulled = false;
   rain.visible = false;
   scene.add(rain);
+  const snowU = { uTime: rainU.uTime, uCam: rainU.uCam, uOp: { value: 0 }, uPx: pxU };
+  const snow = new THREE.Points(rGeo, new THREE.ShaderMaterial({
+    uniforms: snowU, transparent: true, depthWrite: false,
+    vertexShader: `uniform float uTime,uPx;uniform vec3 uCam;
+void main(){vec3 p=position;float y=mod(p.y-uTime*8.,${RH}.);
+float sx=sin(uTime*.8+p.z*.7)*2.5+uTime*3.,sz=cos(uTime*.6+p.x*.7)*2.5+uTime*1.5;
+vec3 w=vec3(uCam.x+mod(p.x+sx-uCam.x,${RW}.)-${RW / 2}.,uCam.y+y-${RH / 2}.,uCam.z+mod(p.z+sz-uCam.z,${RW}.)-${RW / 2}.);
+vec4 mv=viewMatrix*vec4(w,1.);gl_PointSize=clamp(70.*uPx/-mv.z,1.,22.*uPx);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader: `uniform float uOp;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(1.,1.,1.,smoothstep(.5,.1,d)*uOp);}`
+  }));
+  snow.frustumCulled = false;
+  snow.visible = false;
+  scene.add(snow);
 
   // ---------- lights ----------
   const sun = new THREE.DirectionalLight(0xffffff, 1.4);
@@ -603,6 +662,7 @@ void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(uCol,smoothstep(.
   const treeGeo = new THREE.ConeGeometry(1.7, 6, 7);
   treeGeo.translate(0, 2.6, 0);
   const trees = inst(treeGeo, new THREE.MeshStandardMaterial({ roughness: .9, flatShading: true }), MAXT, true);
+  const treeR = new Float32Array(MAXT * 3);
   function placeTrees(r) {
     let n = 0;
     for (let k = 0; k < 60000 && n < MAXT; k++) {
@@ -619,11 +679,24 @@ void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(uCol,smoothstep(.
       dummy.scale.set(s, s * (.9 + r() * .5), s);
       dummy.updateMatrix();
       trees.setMatrixAt(n, dummy.matrix);
-      trees.setColorAt(n, tc.setHSL(.26 + r() * .07, .42 + r() * .15, .17 + r() * .1));
+      treeR[n * 3] = r(); treeR[n * 3 + 1] = r(); treeR[n * 3 + 2] = r();
       n++;
     }
     trees.count = n;
     trees.instanceMatrix.needsUpdate = true;
+    colorTrees();
+  }
+  function colorTrees() {
+    const se = P.season;
+    for (let n = 0; n < trees.count; n++) {
+      const a = treeR[n * 3], b = treeR[n * 3 + 1], c = treeR[n * 3 + 2];
+      if (se === 'autumn' && b > .3) tc.setHSL(.01 + a * .11, .62 + c * .2, .3 + c * .12);
+      else if (se === 'spring' && a > .86) tc.setHSL(.93, .5, .74 + c * .08);
+      else if (se === 'winter') tc.setHSL(.36, .2, .19 + c * .06).lerp(C.snow, .25 + a * .3);
+      else if (se === 'spring') tc.setHSL(.25 + a * .07, .52 + b * .15, .21 + c * .1);
+      else tc.setHSL(.26 + a * .07, .42 + b * .15, .17 + c * .1);
+      trees.setColorAt(n, tc);
+    }
     trees.instanceColor.needsUpdate = true;
   }
 
@@ -722,11 +795,12 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     if (sample) wakeT = 0;
     boats.forEach((b, bi) => {
       const fx = Math.sin(b.hd), fz = Math.cos(b.hd), r = Math.hypot(b.x, b.z);
-      if (b.manual > 0 && steering) {
-        b.manual -= dt;
+      const racing = bi === 0 && race.on;
+      if ((b.manual > 0 && steering) || racing) {
+        if (!racing) b.manual -= dt;
         const steer = (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0), thr = (keys.has('up') ? 1 : 0) - (keys.has('down') ? 1 : 0);
         b.turn += (steer * .55 - b.turn) * Math.min(1, dt * 3);
-        b.sp = clamp(b.sp + thr * dt * 5, 2, 18);
+        b.sp = racing && race.t < 0 ? 0 : clamp(b.sp + thr * dt * 5, 2, 18);
       } else {
         const probe = a => { const s = Math.sin(b.hd + a), c = Math.cos(b.hd + a); return groundH(b.x + s * 30, b.z + c * 30) + (r > 240 ? (s * b.x + c * b.z) / r * 25 : 0); };
         if (groundH(b.x + fx * 30, b.z + fz * 30) > -4 || r > 255) b.turn += (probe(.7) < probe(-.7) ? 1 : -1) * dt * 1.5;
@@ -759,6 +833,176 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
       }
     });
     wkGeo.attributes.position.needsUpdate = wkGeo.attributes.aA.needsUpdate = true;
+  }
+
+  // ---------- dolphins that escort your boat ----------
+  const dolMat = new THREE.MeshStandardMaterial({ color: '#6b7f8f', roughness: .4 });
+  const dBody = new THREE.SphereGeometry(1, 12, 8); dBody.scale(.55, .6, 2.3);
+  const dFin = new THREE.ConeGeometry(.35, 1.1, 4); dFin.rotateX(-.5); dFin.translate(0, .8, -.2);
+  const dTail = new THREE.ConeGeometry(.75, .9, 3); dTail.rotateX(-Math.PI / 2); dTail.scale(1, .18, 1); dTail.translate(0, 0, -2.6);
+  const dSnout = new THREE.ConeGeometry(.22, .9, 6); dSnout.rotateX(Math.PI / 2); dSnout.translate(0, -.1, 2.55);
+  const dolphins = Array.from({ length: 4 }, (_, i) => {
+    const g = new THREE.Group();
+    [dBody, dFin, dTail, dSnout].forEach(geo => { const m = new THREE.Mesh(geo, dolMat); m.castShadow = true; g.add(m); });
+    g.visible = false; scene.add(g);
+    return { g, side: i % 2 ? 1 : -1, back: 2 + i * 5, lat: 6 + (i >> 1) * 4, wait: 1 + Math.random() * 4, jump: 0, x: 1e4, z: 1e4, hd: 0 };
+  });
+  function updateDolphins(dt, t) {
+    const b = boats[0], fx = Math.sin(b.hd), fz = Math.cos(b.hd), rx = Math.cos(b.hd), rz = -Math.sin(b.hd);
+    const v = Math.max(b.sp * (1 + .5 * wx.storm), 5);
+    for (const d of dolphins) {
+      const sway = Math.sin(t * .4 + d.back) * 5;
+      const tx = b.x + rx * d.side * (d.lat + sway * .4) - fx * (d.back + sway), tz = b.z + rz * d.side * (d.lat + sway * .4) - fz * (d.back + sway);
+      let dx = tx - d.x, dz = tz - d.z;
+      if (dx * dx + dz * dz > 6400) { d.x = tx; d.z = tz; d.hd = b.hd; dx = dz = 0; }
+      const k = Math.min(1, dt * 1.6);
+      d.x += dx * k + fx * v * dt * .15; d.z += dz * k + fz * v * dt * .15;
+      let da = b.hd - d.hd; da = Math.atan2(Math.sin(da), Math.cos(da)); d.hd += da * Math.min(1, dt * 2);
+      d.wait -= dt;
+      if (d.wait < 0 && !d.jump) d.jump = 1e-4;
+      const deep = groundH(d.x, d.z) < -4;
+      if (d.jump) {
+        d.jump += dt / 1.35;
+        if (d.jump >= 1) { d.jump = 0; d.wait = 2 + Math.random() * 5; }
+      }
+      d.g.visible = !!d.jump && deep;
+      if (!d.g.visible) continue;
+      const j = d.jump, sea = waveH(d.x, d.z, t);
+      d.g.position.set(d.x, sea - 1.8 + 5.4 * Math.sin(Math.PI * j), d.z);
+      const pitch = Math.atan2(5.4 * Math.PI * Math.cos(Math.PI * j) / 1.35, v + 4);
+      d.g.rotation.set(-pitch, d.hd, 0, 'YXZ');
+    }
+  }
+
+  // ---------- regatta ----------
+  const NBUOY = 6;
+  const buoyMat = new THREE.MeshStandardMaterial({ color: '#ffb02e', roughness: .5 });
+  const startMat = new THREE.MeshStandardMaterial({ color: '#f2f0ea', roughness: .5 });
+  const doneMat = new THREE.MeshStandardMaterial({ color: '#4caf7a', roughness: .5 });
+  const buoyGeo = new THREE.CylinderGeometry(1.1, 1.7, 3.4, 12); buoyGeo.translate(0, 1, 0);
+  const buoyTopGeo = new THREE.SphereGeometry(.85, 12, 8); buoyTopGeo.translate(0, 3.4, 0);
+  const colGeo = new THREE.CylinderGeometry(2.4, 2.4, 90, 16, 1, true); colGeo.translate(0, 45, 0);
+  { const p = colGeo.attributes.position, c = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) { const f = (1 - p.getY(i) / 90) ** 1.5; c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = f; }
+    colGeo.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
+  const column = new THREE.Mesh(colGeo, new THREE.MeshBasicMaterial({ color: '#ff6a40', vertexColors: true, transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  column.visible = false;
+  scene.add(column);
+  const buoys = Array.from({ length: NBUOY }, () => {
+    const g = new THREE.Group(), body = new THREE.Mesh(buoyGeo, buoyMat), top = new THREE.Mesh(buoyTopGeo, buoyMat);
+    body.castShadow = top.castShadow = true; g.add(body, top); g.visible = false; scene.add(g);
+    return { g, body, top, x: 0, z: 0, done: false };
+  });
+  const setBuoy = (o, m) => { o.body.material = o.top.material = m; };
+  const race = { on: false, t: 0, next: 1, best: null };
+  const store = {
+    get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } }
+  };
+  const recKey = () => 'archipielago-regata-' + seed;
+  const getBest = () => { const v = parseFloat(store.get(recKey())); return Number.isFinite(v) ? v : null; };
+  const fmtT = s => { const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1); };
+  function placeBuoys() {
+    const r = rng(seed * 7 + 3), a0 = r() * 6.28;
+    for (let i = 0; i < NBUOY; i++) {
+      let best = null;
+      for (let k = 0; k < 80; k++) {
+        const a = a0 + i / NBUOY * 6.28 + (r() - .5) * .5, d = 125 + r() * 125, x = Math.cos(a) * d, z = Math.sin(a) * d;
+        if (groundH(x, z) > -7) continue;
+        let ok = true;
+        for (let q = 0; q < 8 && ok; q++) ok = groundH(x + Math.cos(q * .785) * 15, z + Math.sin(q * .785) * 15) < -3;
+        if (!ok) continue;
+        const score = Math.abs(d - 185);
+        if (!best || score < best[2]) best = [x, z, score];
+      }
+      const a = a0 + i / NBUOY * 6.28;
+      if (!best) best = [Math.cos(a) * 260, Math.sin(a) * 260];
+      buoys[i].x = best[0]; buoys[i].z = best[1];
+    }
+  }
+  let bannerT = 0;
+  function banner(txt, ms) {
+    const el = $('banner');
+    el.textContent = txt; el.hidden = false;
+    clearTimeout(bannerT); bannerT = setTimeout(() => { el.hidden = true; }, ms || 900);
+  }
+  function startRace() {
+    placeBuoys();
+    const b = boats[0], b0 = buoys[0], b1 = buoys[1], hd = Math.atan2(b1.x - b0.x, b1.z - b0.z);
+    let x = b0.x - Math.sin(hd) * 20, z = b0.z - Math.cos(hd) * 20;
+    if (groundH(x, z) > -3) { x = b0.x + Math.sin(hd) * 4; z = b0.z + Math.cos(hd) * 4; }
+    Object.assign(b, { x, z, hd, turn: 0, sp: 0, manual: 0 });
+    b.trail = Array.from({ length: WN }, () => [x, 0, z, hd]);
+    buoys.forEach((o, i) => { o.done = false; o.g.visible = true; setBuoy(o, i ? buoyMat : startMat); });
+    Object.assign(race, { on: true, t: -3, next: 1, best: getBest() });
+    $('race').textContent = 'Abandonar regata';
+    banner('3'); chime([440]);
+  }
+  function endRace() {
+    race.on = false;
+    column.visible = false;
+    buoys.forEach(o => { o.g.visible = false; });
+    $('race').textContent = 'Empezar regata';
+  }
+  const toggleRace = () => { if (race.on) endRace(); else startRace(); };
+  $('race').addEventListener('click', toggleRace);
+  function updateRace(dt, t) {
+    if (!race.on) return;
+    for (const o of buoys) { o.g.position.set(o.x, waveH(o.x, o.z, t) - 1.1, o.z); o.g.rotation.set(Math.sin(t * 1.3 + o.x) * .1, 0, Math.cos(t * 1.1 + o.z) * .1); }
+    const prev = race.t; race.t += dt;
+    const c0 = Math.ceil(-prev), c1 = Math.ceil(-race.t);
+    if (c1 !== c0) { if (c1 > 0) { banner(String(c1)); chime([440]); } else { banner('¡Ya!'); chime([880]); boats[0].sp = 8; } }
+    const o = buoys[race.next % NBUOY], b = boats[0];
+    column.visible = true;
+    column.position.set(o.x, waveH(o.x, o.z, t) - 1, o.z);
+    if (race.t < 0 || Math.hypot(b.x - o.x, b.z - o.z) > 16) return;
+    o.done = true; setBuoy(o, doneMat);
+    if (race.next < NBUOY) { race.next++; chime([660, 880]); return; }
+    const time = race.t, best = race.best, rec = best === null || time < best;
+    if (rec) { store.set(recKey(), time.toFixed(2)); race.best = time; }
+    endRace();
+    banner('¡Meta! ' + fmtT(time) + (rec ? ' · ¡Nuevo récord!' : ' · Récord ' + fmtT(best)), 4500);
+    chime([523, 659, 784, 1047]);
+  }
+
+  // ---------- lightning bolt ----------
+  const BOLTS = 70, boltPos = new Float32Array(BOLTS * 12), boltIdx = [];
+  for (let i = 0; i < BOLTS; i++) { const o = i * 4; boltIdx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
+  const boltGeo = new THREE.BufferGeometry();
+  boltGeo.setAttribute('position', new THREE.BufferAttribute(boltPos, 3));
+  boltGeo.setIndex(boltIdx);
+  const boltMat = new THREE.MeshBasicMaterial({ color: '#eef3ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  const bolt = new THREE.Mesh(boltGeo, boltMat);
+  bolt.frustumCulled = false; bolt.visible = false;
+  scene.add(bolt);
+  const vC = new THREE.Vector3(), vD = new THREE.Vector3();
+  function makeBolt() {
+    camera.getWorldDirection(vD);
+    const ang = Math.atan2(vD.x, vD.z) + (Math.random() - .5) * 1.1, dist = 170 + Math.random() * 230;
+    const x = camera.position.x + Math.sin(ang) * dist, z = camera.position.z + Math.cos(ang) * dist;
+    const top = 150, bottom = Math.max(groundH(x, z), 0);
+    let n = 0;
+    const seg = (a, b, w) => {
+      if (n >= BOLTS) return;
+      vC.subVectors(b, a); vD.subVectors(camera.position, a); vD.crossVectors(vC, vD).normalize().multiplyScalar(w);
+      boltPos.set([a.x - vD.x, a.y - vD.y, a.z - vD.z, a.x + vD.x, a.y + vD.y, a.z + vD.z, b.x - vD.x, b.y - vD.y, b.z - vD.z, b.x + vD.x, b.y + vD.y, b.z + vD.z], n * 12);
+      n++;
+    };
+    const path = (x0, y0, z0, y1, w, steps, kids) => {
+      const p = new THREE.Vector3(x0, y0, z0), q = new THREE.Vector3(), dy = (y0 - y1) / steps;
+      for (let i = 0; i < steps; i++) {
+        const last = i === steps - 1;
+        q.set(p.x + (Math.random() - .5) * dy * 1.1, last ? y1 : p.y - dy * (.7 + Math.random() * .6), p.z + (Math.random() - .5) * dy * 1.1);
+        seg(p, q, w * (1 - i / steps * .5));
+        if (kids && i > 1 && i < steps - 3 && Math.random() < .35) path(q.x, q.y, q.z, q.y - dy * (3 + Math.random() * 3), w * .45, 5, false);
+        p.copy(q);
+      }
+    };
+    path(x, top, z, bottom, 1.2, 16, true);
+    boltPos.fill(0, n * 12);
+    boltGeo.attributes.position.needsUpdate = true;
+    boltGeo.setDrawRange(0, n * 6);
+    return dist;
   }
 
   // ---------- clouds (instanced) ----------
@@ -918,14 +1162,17 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     wx.after = Math.max(0, wx.after - dt / 70);
     waterU.uAmp.value = P.waves * (1 + .9 * wx.storm);
     rainU.uWind.value.set(6 + 18 * wx.storm, 2 + 6 * wx.storm);
-    rainU.uOp.value = smooth(.15, .8, wx.storm) * .55;
+    const winter = P.season === 'winter';
+    rainU.uOp.value = winter ? 0 : smooth(.15, .8, wx.storm) * .55;
     rain.visible = rainU.uOp.value > .01;
-    if (wx.storm > .6) {
+    snowU.uOp.value = winter ? smooth(.3, .9, wx.over) * .8 : 0;
+    snow.visible = snowU.uOp.value > .01;
+    if (wx.storm > .6 && !winter) {
       wx.next -= dt;
       if (wx.next < 0) {
         wx.next = 3 + Math.random() * 8;
         wx.pulses = [t, t + .1 + Math.random() * .12, t + .35 + Math.random() * .2];
-        thunder(.6 + Math.random() * 2);
+        thunder(clamp(makeBolt() / 170, .5, 3));
       }
     }
     let f = 0;
@@ -978,7 +1225,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     lampGlow.material.opacity = on * .9; lanternGlowMat.opacity = on * .8;
     winMat.color.copy(K.glass).lerp(K.W, on);
     lanternMat.color.copy(K.lampOff).multiplyScalar(.4).lerp(K.lampOn, on);
-    ffU.uOn.value = night * (1 - wx.storm);
+    ffU.uOn.value = P.season === 'winter' ? 0 : night * (1 - wx.storm) * (P.season === 'autumn' ? .5 : 1);
     fireflies.visible = ffU.uOn.value > .01;
     smokeU.uCol.value.copy(K.smokeD).multiplyScalar(.15 + .85 * bright);
     smokeU.uOp.value = .32 * (1 - .7 * wx.storm);
@@ -1030,6 +1277,15 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
       o.connect(f); f.connect(g); g.connect(pan); o.start(st); o.stop(st + .36);
     }
   }
+  function chime(notes) {
+    if (!ac || ac.state !== 'running') return;
+    notes.forEach((f, i) => {
+      const t0 = ac.currentTime + i * .11, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.14, t0 + .01); g.gain.exponentialRampToValueAtTime(.001, t0 + .6);
+      o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + .65);
+    });
+  }
   let audT = 0;
   function updateAudio(dt, t) {
     if (!ac || ac.state !== 'running') return;
@@ -1038,8 +1294,9 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     const near = 1 - clamp((camera.position.y - 10) / 260, 0, 1) * .7, now = ac.currentTime;
     gSea.gain.setTargetAtTime(.32 * near * (.55 + .45 * Math.sin(t * .55)) * (.5 + .3 * waterU.uAmp.value), now, .3);
     gWind.gain.setTargetAtTime(.03 + .22 * wx.storm + .04 * wx.over, now, .5);
-    gRain.gain.setTargetAtTime(.28 * smooth(.15, .8, wx.storm), now, .5);
-    gCr.gain.setTargetAtTime(Math.sin(t * 14) > .3 ? .012 * lightK.night * (1 - wx.storm) : 0, now, .01);
+    const warm = P.season !== 'winter';
+    gRain.gain.setTargetAtTime(warm ? .28 * smooth(.15, .8, wx.storm) : 0, now, .5);
+    gCr.gain.setTargetAtTime(warm && Math.sin(t * 14) > .3 ? .012 * lightK.night * (1 - wx.storm) : 0, now, .01);
     gullT -= step;
     if (gullT < 0) { gullT = 4 + Math.random() * 9; if (lightK.day > .4 && wx.storm < .3) gull(.06 * near); }
   }
@@ -1091,7 +1348,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     auto: 'Vista cinemática automática. Arrastra para tomar el control.',
     orbit: mobile ? 'Arrastra con un dedo para girar, pellizca para acercar y toca dos veces para centrar la vista en un punto.' : 'Arrastra para girar, rueda o pellizco para acercar y doble clic para centrar la vista en un punto.',
     birds: 'La cámara sigue a la bandada. Cuando el halcón ataca, las aves se dispersan.',
-    boat: mobile ? 'Llevas el velero de vela naranja: mantén pulsados los botones de abajo para el timón y la velocidad. Si los sueltas, sigue en piloto automático.' : 'Llevas el velero de vela naranja: ← → o A D para el timón, ↑ ↓ o W S para la velocidad. Si lo sueltas, sigue en piloto automático.'
+    boat: mobile ? 'Llevas el velero de vela naranja: mantén pulsados los botones de abajo para el timón y la velocidad. Si los sueltas, sigue en piloto automático. Prueba también la regata.' : 'Llevas el velero de vela naranja: ← → o A D para el timón, ↑ ↓ o W S para la velocidad. Si lo sueltas, sigue en piloto automático. Pulsa R para una regata entre boyas.'
   };
   const camBtns = [...document.querySelectorAll('[data-cam]')];
   function setCam(m) {
@@ -1106,7 +1363,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     camBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.cam === m));
     $('hint').textContent = HINT[m];
     $('helm').hidden = m !== 'boat';
-    if (m !== 'boat') keys.clear();
+    if (m !== 'boat') { keys.clear(); if (race.on) endRace(); }
   }
   camBtns.forEach(b => b.addEventListener('click', () => { setCam(b.dataset.cam); if (mobile) $('ctl').open = false; }));
 
@@ -1186,12 +1443,21 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     P.weather = w; wxBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.wx === w));
   };
   wxBtns.forEach(b => b.addEventListener('click', () => setWx(b.dataset.wx)));
+  const SEAS = ['spring', 'summer', 'autumn', 'winter'], seaBtns = [...document.querySelectorAll('[data-season]')];
+  function setSeason(se) {
+    P.season = se;
+    seaBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.season === se));
+    paintTerrain(); colorTrees(); drawMapBase();
+  }
+  seaBtns.forEach(b => b.addEventListener('click', () => setSeason(b.dataset.season)));
   const syncUI = () => {
     ui.hour.value = P.hour; showHour();
     ui.flow.checked = P.flow;
     ui.waves.value = P.waves; $('wavesOut').textContent = (+P.waves).toFixed(1);
     ui.birds.value = P.birds; $('birdsOut').textContent = P.birds;
     wxBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.wx === P.weather));
+    seaBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.season === P.season));
+    $('mapOn').checked = P.map; mini.hidden = !P.map;
   };
   ui.hour.addEventListener('input', () => { P.hour = +ui.hour.value; P.flow = false; ui.flow.checked = false; showHour(); });
   ui.flow.addEventListener('change', () => { P.flow = ui.flow.checked; });
@@ -1213,6 +1479,75 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
   $('hide').addEventListener('click', toggleUI);
   $('show').addEventListener('click', toggleUI);
   addEventListener('keydown', e => { if ((e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) toggleUI(); });
+
+  // minimap
+  const mini = $('mini'), mctx = mini.getContext('2d'), mapBase = document.createElement('canvas');
+  mapBase.width = mapBase.height = G;
+  const sizeMini = () => { const w = Math.round(mini.clientWidth * Math.min(devicePixelRatio || 1, 2)); if (w && mini.width !== w) mini.width = mini.height = w; };
+  new ResizeObserver(sizeMini).observe(mini);
+  function drawMapBase() {
+    const g = mapBase.getContext('2d'), img = g.createImageData(G, G), D = img.data;
+    const col = tGeo.attributes.color.array, nor = tGeo.attributes.normal.array;
+    for (let i = 0; i < G * G; i++) {
+      const h = heights[i], o = i * 4;
+      if (h < .3) { const d = clamp(-h / 25, 0, 1); D[o] = 96 - 70 * d; D[o + 1] = 176 - 100 * d; D[o + 2] = 196 - 80 * d; }
+      else {
+        const sh = clamp(.62 + .55 * (-.55 * nor[i * 3] + .72 * nor[i * 3 + 1] - .42 * nor[i * 3 + 2]), .35, 1.25);
+        D[o] = Math.min(255, col[i * 3] * 255 * sh); D[o + 1] = Math.min(255, col[i * 3 + 1] * 255 * sh); D[o + 2] = Math.min(255, col[i * 3 + 2] * 255 * sh);
+      }
+      D[o + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+  }
+  const mDir = new THREE.Vector3();
+  function drawMini(t) {
+    const w = mini.width;
+    if (!w) return;
+    const d = w / 160, X = v => clamp((v + S / 2) / S * w, 0, w), dot = (x, z, r, c) => { mctx.beginPath(); mctx.arc(X(x), X(z), r * d, 0, 6.3); mctx.fillStyle = c; mctx.fill(); };
+    mctx.drawImage(mapBase, 0, 0, w, w);
+    mctx.fillStyle = '#d8392b'; mctx.fillRect(X(lh.position.x) - 2.5 * d, X(lh.position.z) - 2.5 * d, 5 * d, 5 * d);
+    if (race.on) buoys.forEach((o, i) => {
+      const nx = i === race.next % NBUOY;
+      if (nx) { mctx.beginPath(); mctx.arc(X(o.x), X(o.z), (6 + 2 * Math.sin(t * 6)) * d, 0, 6.3); mctx.strokeStyle = '#ff5a36'; mctx.lineWidth = 2 * d; mctx.stroke(); }
+      dot(o.x, o.z, 3, o.done ? '#4caf7a' : i ? '#ffb02e' : '#ffffff');
+    });
+    for (let i = NBOAT - 1; i >= 0; i--) {
+      const b = boats[i];
+      if (i) { dot(b.x, b.z, 2.2, '#f4f1ea'); continue; }
+      mctx.beginPath(); mctx.moveTo(X(b.x), X(b.z)); mctx.lineTo(X(b.x + Math.sin(b.hd) * 14), X(b.z + Math.cos(b.hd) * 14));
+      mctx.strokeStyle = '#ff5a36'; mctx.lineWidth = 2 * d; mctx.stroke();
+      dot(b.x, b.z, 3.6, '#ff5a36');
+    }
+    camera.getWorldDirection(mDir);
+    const a = Math.atan2(mDir.x, mDir.z), hf = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect), L = 30 * d, cx = X(camera.position.x), cz = X(camera.position.z);
+    mctx.beginPath(); mctx.moveTo(cx, cz);
+    mctx.lineTo(cx + Math.sin(a - hf) * L, cz + Math.cos(a - hf) * L); mctx.lineTo(cx + Math.sin(a + hf) * L, cz + Math.cos(a + hf) * L);
+    mctx.closePath(); mctx.fillStyle = 'rgba(255,255,255,.25)'; mctx.fill();
+    mctx.beginPath(); mctx.arc(cx, cz, 2.6 * d, 0, 6.3); mctx.fillStyle = '#ffffff'; mctx.fill();
+  }
+  mini.addEventListener('click', e => {
+    if (P.cam === 'boat') return;
+    const rc = mini.getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width * S - S / 2, z = (e.clientY - rc.top) / rc.height * S - S / 2;
+    setCam('orbit');
+    tgtGoal.set(x, Math.max(groundH(x, z), 0) + 2, z);
+    cam.radius = Math.min(cam.radius, 200);
+  });
+  $('mapOn').addEventListener('change', () => { P.map = $('mapOn').checked; mini.hidden = !P.map; });
+
+  // keyboard shortcuts
+  if (mobile) $('keyshelp').hidden = true;
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e) || !$('shot').hidden) return;
+    const k = e.key.toLowerCase();
+    if (['1', '2', '3', '4'].includes(k)) setCam(['auto', 'orbit', 'birds', 'boat'][+k - 1]);
+    else if (k === 'c') setWx(['clear', 'cloudy', 'storm'][(['clear', 'cloudy', 'storm'].indexOf(P.weather) + 1) % 3]);
+    else if (k === 'e') setSeason(SEAS[(SEAS.indexOf(P.season) + 1) % 4]);
+    else if (k === 'n') $('regen').click();
+    else if (k === 'r') { if (P.cam === 'boat') toggleRace(); }
+    else if (k === 'm') sndBtn.click();
+    else if (k === 'p') $('photo').click();
+    else if (k === 'f') { if (!fsBtn.hidden) fsBtn.click(); }
+  });
 
   // photo
   const shot = $('shot');
@@ -1255,6 +1590,9 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     placeFireflies(r);
     placeBoats(r);
     resetBirds();
+    if (race.on) endRace();
+    race.best = getBest();
+    drawMapBase();
     seedIn.value = seed;
     $('seedInfo').textContent = trees.count.toLocaleString('es') + ' árboles · ' + walls.count + ' casas · ' + NBOAT + ' barcos';
     $('copyMsg').textContent = '';
@@ -1270,7 +1608,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
   updateClouds(0);
 
   // ---------- loop ----------
-  let last = performance.now(), T = 0, fT = 0, fN = 0, uiT = 0, first = true, low = 0, high = 0;
+  let last = performance.now(), T = 0, miniT = 1, fT = 0, fN = 0, uiT = 0, first = true, low = 0, high = 0;
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min((now - last) / 1000, .05), realDt = (now - last) / 1000; last = now; T += dt;
@@ -1282,10 +1620,20 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     updateHawk(dt, T);
     updateBirds(dt, T);
     updateBoats(dt, T);
+    updateDolphins(dt, T);
+    updateRace(dt, T);
     updateClouds(dt);
     updateCamera(dt, T);
     updateAudio(dt, T);
-    if (P.cam === 'boat') $('knots').textContent = 'Velocidad: ' + Math.round(boats[0].sp * (1 + .5 * wx.storm) * 1.94) + ' nudos';
+    boltMat.opacity = Math.min(1, flash * 1.6); bolt.visible = boltMat.opacity > .02;
+    if (P.cam === 'boat') {
+      let s = 'Velocidad: ' + Math.round(boats[0].sp * (1 + .5 * wx.storm) * 1.94) + ' nudos';
+      if (race.on) s += race.t < 0 ? ' · Preparados' : ' · ' + (race.next < NBUOY ? 'Boya ' + race.next + ' de ' + (NBUOY - 1) : 'Vuelve a la salida') + ' · ' + fmtT(race.t);
+      else if (race.best !== null) s += ' · Récord: ' + fmtT(race.best);
+      $('knots').textContent = s;
+    }
+    miniT += dt;
+    if (P.map && miniT > .05 && !app.classList.contains('clean')) { miniT = 0; drawMini(T); }
     sky.position.copy(camera.position);
     rainU.uCam.value.copy(camera.position);
     renderer.render(scene, camera);

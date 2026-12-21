@@ -4,7 +4,7 @@
 
 Escena 3D interactiva en el navegador: islas, mar, barcos con estela, un velero que puedes pilotar, pueblos con humo, un faro, una bandada de aves perseguida por un halcón, luciérnagas, aurora, arcoíris y tormentas, todo generado por código en tiempo real. No usa modelos, texturas ni archivos de sonido; todo está en un solo archivo, `index.html`, con [three.js](https://threejs.org/) r128 cargado desde cdnjs.
 
-**Versión actual: 3.2** · Hecho por Claude Opus 5.5 (esfuerzo alto).
+**Versión actual: 4.0** · Hecho por Claude Opus 5.5 (esfuerzo alto).
 
 ## Cómo abrirlo
 
@@ -24,6 +24,10 @@ Abre `index.html` en un navegador moderno con conexión a internet (para cargar 
 - **Foto**: captura la escena para guardarla.
 - **Ocultar** (tecla H) para capturas limpias.
 - **Pantalla completa**, si el navegador lo permite.
+- **Estación**: primavera, verano, otoño o invierno.
+- **Regata**: en *Navegar*, pulsa *Empezar regata* (o R) y pasa por las cinco boyas antes de volver a la salida.
+- **Minimapa**: haz clic en un punto para llevar allí la cámara.
+- **Atajos**: 1–4 cámaras, C clima, E estación, N islas nuevas, R regata, M sonido, P foto, F pantalla completa, H ocultar.
 - **En el móvil**: un dedo para girar, pellizco para acercar y doble toque para centrar; en *Navegar*, botones grandes para el timón.
 - **Semilla**: cada archipiélago tiene un número. Escribe uno y pulsa *Ir*, genera islas nuevas o copia el enlace para compartir esa isla exacta (`#semilla-123456`).
 
@@ -44,6 +48,7 @@ Abre `index.html` en un navegador moderno con conexión a internet (para cargar 
 
 | Versión | Novedades |
 | --- | --- |
+| 4.0 | Estaciones del año (en invierno nieva y la nieve cubre las islas; en otoño los árboles se vuelven rojos y naranjas), regata entre seis boyas con cronómetro y récord por isla, minimapa clicable, delfines que acompañan al velero, rayos visibles con ramas y atajos de teclado. |
 | 3.2 | Adaptada al móvil: panel como hoja inferior que se cierra sola, timón con botones grandes, doble toque para centrar, pantalla completa, márgenes para la muesca y menos carga gráfica en teléfonos. La cámara del barco ya no se mete en la costa. |
 | 3.1 | Número de versión visible en la página y enlace a las novedades. |
 | 3.0 | Velero pilotable, estelas de los barcos, halcón que caza a la bandada, luciérnagas, humo de chimeneas, aurora, arcoíris, gaviotas y grillos, fotos y semillas para compartir por enlace. |
