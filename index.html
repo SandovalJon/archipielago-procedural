@@ -63,7 +63,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
 #knots{grid-column:1/-1;text-align:center;font-size:13px;padding-bottom:2px}
 #compass{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:10px;font-size:14px;font-weight:600;padding-top:2px}
 #arrow{display:inline-block;font-size:24px;line-height:1;color:var(--acc)}
-#helm #race{grid-column:1/-1;background:#f2f0ea;color:#10223a}
+#helm #race,#helm #jump{grid-column:1/-1;background:#f2f0ea;color:#10223a}
 #mini{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:16px;width:168px;height:168px;border-radius:12px;border:1px solid var(--line);background:#0b1a28;cursor:crosshair;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 #banner{position:absolute;left:50%;top:40%;transform:translateX(-50%);font:600 clamp(30px,6vw,64px)/1.1 Outfit,Inter,sans-serif;text-align:center;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.6),0 0 24px rgba(0,0,0,.4);width:max-content;max-width:90%}
 #show{position:absolute;right:16px;bottom:16px;display:none;background:rgba(9,22,34,.7);border:1px solid var(--line);padding:0 14px}
@@ -106,7 +106,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
  <header id="hd">
   <h1>Archipiélago procedural</h1>
   <p>Islas, mar, barcos, delfines, ballenas, pueblos, faro, aves, tormentas y nieve, todo generado por código en tiempo real. Sin modelos, texturas ni archivos de sonido.</p>
-  <small>Versión 7.0 · Hecho por Claude Opus 5.5 (esfuerzo alto) en un solo archivo HTML.</small>
+  <small>Versión 8.0 · Hecho por Claude Opus 5.5 (esfuerzo alto) en un solo archivo HTML.</small>
  </header>
  <aside>
   <details id="ctl" open>
@@ -167,7 +167,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
      <div><b id="gen">–</b><span>ms al generar</span></div>
     </div>
     <p id="res">Resolución automática</p>
-    <p id="ver">Versión 7.0 · <a href="https://github.com/SandovalJon/archipielago-procedural/releases">novedades de cada versión</a></p>
+    <p id="ver">Versión 8.0 · <a href="https://github.com/SandovalJon/archipielago-procedural/releases">novedades de cada versión</a></p>
     <details id="what" class="more">
      <summary>Qué pone a prueba</summary>
      <ul>
@@ -189,6 +189,8 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
       <li>Fotos con aspecto de postal: título, semilla, hora, estación y clima sobre la imagen.</li>
       <li>Vida: vecinos que pasean entre las casas y se recogen de noche, y rebaños de ovejas pastando.</li>
       <li>Fuegos artificiales con partículas, estelas y estruendo que llega con retraso según la distancia.</li>
+      <li>Molinos de viento que giran más deprisa con la tormenta y hogueras en la playa donde los vecinos se reúnen de noche.</li>
+      <li>Mariposas de colores en primavera y verano, campanas que dan la hora y saltos al pasear a pie.</li>
       <li>Sonido: mar, viento, lluvia, truenos, gaviotas y grillos sintetizados al momento, sin archivos de audio.</li>
       <li>Rendimiento: la resolución baja o sube sola para mantener la fluidez.</li>
      </ul>
@@ -198,7 +200,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
      <ul>
       <li><kbd>1</kbd> a <kbd>5</kbd> cámaras · <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> navegar o andar</li>
       <li><kbd>C</kbd> clima · <kbd>E</kbd> estación · <kbd>N</kbd> islas nuevas</li>
-      <li><kbd>R</kbd> regata (navegando) · <kbd>M</kbd> sonido · <kbd>P</kbd> foto · <kbd>G</kbd> fuegos artificiales</li>
+      <li><kbd>R</kbd> regata (navegando) · <kbd>M</kbd> sonido · <kbd>P</kbd> foto · <kbd>G</kbd> fuegos artificiales · <kbd>Espacio</kbd> saltar (a pie)</li>
       <li><kbd>F</kbd> pantalla completa · <kbd>H</kbd> ocultar la interfaz</li>
      </ul>
     </details>
@@ -213,6 +215,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
   <div id="compass" hidden><span id="arrow" aria-hidden="true">⬆</span><span id="compTxt"></span></div>
   <output id="knots">–</output>
   <button type="button" id="race">Empezar regata</button>
+  <button type="button" id="jump" hidden>Saltar</button>
  </div>
  <canvas id="mini" aria-label="Minimapa. Haz clic en un punto para llevar allí la cámara."></canvas>
  <div id="banner" role="status" hidden></div>
@@ -629,9 +632,10 @@ void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(uCol,smoothstep(.
   }));
   smoke.frustumCulled = false;
   scene.add(smoke);
+  const vCenters = [];
   function placeHouses(r) {
     houses.length = 0;
-    const centers = [];
+    const centers = vCenters; centers.length = 0;
     for (let k = 0; k < 5000 && centers.length < 3; k++) {
       const x = (r() - .5) * S * .8, z = (r() - .5) * S * .8, h = groundH(x, z);
       if (h < 3.5 || h > 12 || slopeAt(x, z) > .35) continue;
@@ -1042,6 +1046,153 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     return dist;
   }
 
+  // ---------- windmills ----------
+  const millMatW = new THREE.MeshStandardMaterial({ color: '#efe9dc', roughness: .85, flatShading: true });
+  const millMatR = new THREE.MeshStandardMaterial({ color: '#a8432f', roughness: .8, flatShading: true });
+  const millMatB = new THREE.MeshStandardMaterial({ color: '#d9cfb8', roughness: .9, side: THREE.DoubleSide });
+  const mills = Array.from({ length: 3 }, () => {
+    const g = new THREE.Group();
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2.3, 8, 10), millMatW); tower.position.y = 4;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(2, 2.4, 10), millMatR); cap.position.y = 9.2;
+    const rotor = new THREE.Group(); rotor.position.set(0, 8, 2.1);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, .6, 8), millMatR); hub.rotation.x = Math.PI / 2; rotor.add(hub);
+    for (let i = 0; i < 4; i++) {
+      const arm = new THREE.Group(); arm.rotation.z = i * Math.PI / 2;
+      const spar = new THREE.Mesh(new THREE.BoxGeometry(.18, 6.2, .12), millMatR); spar.position.y = 3.1;
+      const sail = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 4.6), millMatB); sail.position.set(.75, 3.6, .05);
+      arm.add(spar, sail); rotor.add(arm);
+    }
+    g.add(tower, cap, rotor);
+    g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+    g.visible = false; scene.add(g);
+    return { g, rotor };
+  });
+  function placeMills(r) {
+    mills.forEach(m => m.g.visible = false);
+    vCenters.forEach(([cx, cz], i) => {
+      for (let k = 0; k < 300; k++) {
+        const a = r() * 6.28, d = 22 + r() * 22, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d, h = groundH(x, z);
+        if (h < 4 || h > 30 || slopeAt(x, z) > .35) continue;
+        if (houses.some(o => Math.hypot(o[0] - x, o[1] - z) < 8)) continue;
+        const m = mills[i];
+        m.g.position.set(x, h - .4, z); m.g.visible = true; m.x = x; m.z = z;
+        break;
+      }
+    });
+  }
+  function updateMills(dt) {
+    const w = rainU.uWind.value, face = Math.atan2(-w.x, -w.y), sp = .5 + 3 * wx.storm + .4 * wx.over;
+    mills.forEach(m => {
+      if (!m.g.visible) return;
+      let da = face - m.g.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); m.g.rotation.y += da * Math.min(1, dt * .5);
+      m.rotor.rotation.z -= sp * dt;
+    });
+  }
+
+  // ---------- beach bonfires ----------
+  const NBF = 3, NBSP = 40;
+  const logGeo = new THREE.CylinderGeometry(.16, .16, 1.8, 6); logGeo.rotateZ(Math.PI / 2); logGeo.translate(0, .16, 0);
+  const logMat = new THREE.MeshStandardMaterial({ color: '#4a3020', roughness: 1 });
+  const stoneGeo = new THREE.DodecahedronGeometry(.32, 0), stoneMat = new THREE.MeshStandardMaterial({ color: '#77736c', roughness: 1, flatShading: true });
+  const bfPos = new Float32Array(NBF * NBSP * 3), bfPh = new Float32Array(NBF * NBSP);
+  const bfGeo = new THREE.BufferGeometry();
+  bfGeo.setAttribute('position', new THREE.BufferAttribute(bfPos, 3));
+  bfGeo.setAttribute('aPh', new THREE.BufferAttribute(bfPh, 1));
+  const bfU = { uTime: { value: 0 }, uOn: { value: 0 }, uPx: pxU };
+  const sparks = new THREE.Points(bfGeo, new THREE.ShaderMaterial({
+    uniforms: bfU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `uniform float uTime,uOn,uPx;attribute float aPh;varying float vA;
+void main(){float t=fract(uTime*.45+aPh);vec3 p=position+vec3(sin(aPh*40.+uTime*3.)*t*1.4,t*7.,cos(aPh*30.+uTime*2.5)*t*1.4);
+vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=max(9.*uPx/-mv.z,1.);vA=uOn*(1.-t)*step(.02,t);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader: `varying float vA;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(1.,.62,.22,smoothstep(.5,0.,d)*vA);}`
+  }));
+  sparks.frustumCulled = false; scene.add(sparks);
+  const bonfires = Array.from({ length: NBF }, () => {
+    const g = new THREE.Group();
+    for (let i = 0; i < 3; i++) { const l = new THREE.Mesh(logGeo, logMat); l.rotation.y = i * 1.05; l.castShadow = true; g.add(l); }
+    for (let i = 0; i < 9; i++) { const st = new THREE.Mesh(stoneGeo, stoneMat); st.position.set(Math.cos(i * .7) * 1.15, .1, Math.sin(i * .7) * 1.15); st.rotation.set(i, i * 2, 0); g.add(st); }
+    const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ff8a2b', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
+    const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ffe08a', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
+    flame.position.y = 1.2; core.position.y = .8; g.add(flame, core);
+    g.visible = false; scene.add(g);
+    return { g, flame, core, x: 0, z: 0 };
+  });
+  const fireLight = new THREE.PointLight('#ff8a3a', 0, 45, 1.8); scene.add(fireLight);
+  let nBF = 0, fireOn = 0;
+  function placeBonfires(r) {
+    nBF = 0;
+    for (let k = 0; k < 8000 && nBF < NBF; k++) {
+      const x = (r() - .5) * S * .9, z = (r() - .5) * S * .9, h = groundH(x, z);
+      if (h < 1.3 || h > 2.6 || slopeAt(x, z) > .3) continue;
+      if (bonfires.slice(0, nBF).some(o => Math.hypot(o.x - x, o.z - z) < 70) || houses.some(o => Math.hypot(o[0] - x, o[1] - z) < 10)) continue;
+      const b = bonfires[nBF];
+      b.x = x; b.z = z; b.g.position.set(x, h - .05, z);
+      for (let i = 0; i < NBSP; i++) { bfPos.set([x + (r() - .5) * .8, h + .6, z + (r() - .5) * .8], (nBF * NBSP + i) * 3); bfPh[nBF * NBSP + i] = r(); }
+      nBF++;
+    }
+    bonfires.forEach((b, i) => b.g.visible = i < nBF);
+    bfGeo.attributes.position.needsUpdate = bfGeo.attributes.aPh.needsUpdate = true;
+    bfGeo.setDrawRange(0, nBF * NBSP);
+  }
+  function updateBonfires(dt, t) {
+    const want = lightK.night > .45 && wx.storm < .45 ? 1 : 0;
+    fireOn += (want - fireOn) * Math.min(1, dt * .8);
+    bfU.uTime.value = t; bfU.uOn.value = fireOn;
+    let best = null, bd = Infinity;
+    bonfires.forEach((b, i) => {
+      if (i >= nBF) return;
+      const fl = .8 + .2 * Math.sin(t * 13 + i) * Math.sin(t * 7.3 + i * 2);
+      b.flame.material.opacity = fireOn * .9 * fl; b.flame.scale.set(3.2 * fl, 4.2 * fl, 1);
+      b.core.material.opacity = fireOn * fl; b.core.scale.setScalar(1.6 * fl);
+      const d = Math.hypot(b.x - camera.position.x, b.z - camera.position.z);
+      if (d < bd) { bd = d; best = b; }
+    });
+    if (best) { fireLight.position.set(best.x, best.g.position.y + 1.6, best.z); fireLight.intensity = fireOn * 2.4 * (.85 + .15 * Math.sin(t * 17)); }
+    else fireLight.intensity = 0;
+  }
+
+  // ---------- butterflies ----------
+  const NBU = 48;
+  const wingGeo = new THREE.BufferGeometry();
+  wingGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .05, .62, 0, .34, .5, 0, -.3, 0, 0, .05, .5, 0, -.3, .1, 0, -.22], 3));
+  wingGeo.computeVertexNormals();
+  const wingMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+  const wingL = new THREE.InstancedMesh(wingGeo, wingMat, NBU), wingR = new THREE.InstancedMesh(wingGeo, wingMat, NBU);
+  [wingL, wingR].forEach(m => { m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(NBU * 3).fill(1), 3); m.frustumCulled = false; m.count = 0; scene.add(m); });
+  const butterflies = [];
+  const BUC = ['#ffb43d', '#f6f1e4', '#6fb7ff', '#ffd94a', '#ff7a9c', '#c78bff'];
+  function placeButterflies(r) {
+    butterflies.length = 0;
+    for (let k = 0; k < 20000 && butterflies.length < NBU; k++) {
+      const x = (r() - .5) * S * .9, z = (r() - .5) * S * .9, h = groundH(x, z);
+      if (h < 3 || h > 24 || slopeAt(x, z) > .4 || fbm(x * .02 + 100, z * .02, 3) > .44) continue;
+      const n = 2 + (r() * 3 | 0);
+      for (let i = 0; i < n && butterflies.length < NBU; i++) {
+        const c = tc.set(BUC[r() * BUC.length | 0]), j = butterflies.length;
+        wingL.setColorAt(j, c); wingR.setColorAt(j, c);
+        butterflies.push({ hx: x, hz: z, ph: r() * 100, sp: .4 + r() * .4, rad: 3 + r() * 5 });
+      }
+    }
+    wingL.instanceColor.needsUpdate = wingR.instanceColor.needsUpdate = true;
+  }
+  const buQ = new THREE.Quaternion(), buQ2 = new THREE.Quaternion(), buE = new THREE.Euler(), buM = new THREE.Matrix4(), buV = new THREE.Vector3(), buS = new THREE.Vector3(1, 1, 1);
+  function updateButterflies(t) {
+    const on = lightK.day > .5 && (P.season === 'spring' || P.season === 'summer') && wx.storm < .3 && wx.fog < .5;
+    const n = on ? butterflies.length : 0;
+    for (let i = 0; i < n; i++) {
+      const b = butterflies[i], a = t * b.sp + b.ph;
+      const x = b.hx + Math.sin(a) * b.rad + Math.sin(a * 2.7) * 1.2, z = b.hz + Math.cos(a * .8) * b.rad + Math.cos(a * 3.1) * 1.2;
+      const y = groundH(x, z) + 1 + .6 * Math.sin(a * 3.3) + .5;
+      const hd = Math.atan2(Math.cos(a) * b.rad, -Math.sin(a * .8) * .8 * b.rad), flap = .25 + 1.05 * Math.abs(Math.sin(t * 16 + b.ph));
+      buV.set(x, y, z);
+      buQ.setFromEuler(buE.set(0, hd, 0));
+      buQ2.setFromEuler(buE.set(0, 0, flap)); buM.compose(buV, buQ.clone().multiply(buQ2), buS); wingL.setMatrixAt(i, buM);
+      buQ2.setFromEuler(buE.set(0, Math.PI, flap)); buM.compose(buV, buQ.clone().multiply(buQ2), buS); wingR.setMatrixAt(i, buM);
+    }
+    wingL.count = wingR.count = n;
+    wingL.instanceMatrix.needsUpdate = wingR.instanceMatrix.needsUpdate = true;
+  }
+
   // ---------- villagers ----------
   const MAXV = 40;
   const vBodyGeo = new THREE.CylinderGeometry(.32, .42, 1.25, 8); vBodyGeo.translate(0, .62, 0);
@@ -1063,7 +1214,21 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     vBody.instanceColor.needsUpdate = vHead.instanceColor.needsUpdate = true;
   }
   function updateVillagers(dt) {
-    const n = lightK.night < .55 && wx.storm < .5 ? villagers.length : 0;
+    if (!(lightK.night < .55 && wx.storm < .5)) {
+      let n = 0;
+      if (fireOn > .5) bonfires.forEach((b, bi) => {
+        if (bi >= nBF) return;
+        for (let k = 0; k < 5 && n < villagers.length; k++, n++) {
+          const a = k / 5 * 6.28 + bi, x = b.x + Math.sin(a) * 2.8, z = b.z + Math.cos(a) * 2.8;
+          dummy.position.set(x, groundH(x, z), z); dummy.rotation.set(0, a + Math.PI, Math.sin(performance.now() / 700 + k) * .04); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+          vBody.setMatrixAt(n, dummy.matrix); vHead.setMatrixAt(n, dummy.matrix);
+        }
+      });
+      vBody.count = vHead.count = n;
+      vBody.instanceMatrix.needsUpdate = vHead.instanceMatrix.needsUpdate = true;
+      return;
+    }
+    const n = villagers.length;
     for (let i = 0; i < n; i++) {
       const v = villagers[i], dx = v.tx - v.x, dz = v.tz - v.z, d = Math.hypot(dx, dz);
       let moving = false;
@@ -1656,6 +1821,18 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.55, t0 + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + 1.1);
     s2.connect(f); f.connect(g); g.connect(ac.destination); s2.start(t0, Math.random() * 1.5); s2.stop(t0 + 1.2);
   }
+  function bells(count, vol) {
+    if (!ac || ac.state !== 'running') return;
+    for (let k = 0; k < count; k++) {
+      const t0 = ac.currentTime + .1 + k * 1.7, g = ac.createGain();
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.12 * vol, t0 + .01); g.gain.exponentialRampToValueAtTime(.0008, t0 + 3.6);
+      g.connect(ac.destination);
+      [[1, 1], [2, .5], [2.4, .35], [3, .25], [4.2, .15], [.5, .4]].forEach(([m, a]) => {
+        const o = ac.createOscillator(), og = ac.createGain(); o.frequency.value = 392 * m; og.gain.value = a;
+        o.connect(og); og.connect(g); o.start(t0); o.stop(t0 + 3.7);
+      });
+    }
+  }
   let audT = 0;
   function updateAudio(dt, t) {
     if (!ac || ac.state !== 'running') return;
@@ -1694,7 +1871,8 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
   });
 
   // ---------- walking on the islands ----------
-  const walker = { x: 0, z: 0, y: 5, yaw: 0, pitch: .2, step: 0, seed: -1, lookT: 0 };
+  const walker = { x: 0, z: 0, y: 5, yaw: 0, pitch: .2, step: 0, seed: -1, lookT: 0, jy: 0, vy: 0 };
+  function jump() { if (P.cam === 'walk' && walker.jy <= 0) { walker.vy = 7.5; walker.jy = .001; } }
   function placeWalker() {
     const lx = lh.position.x, lz = lh.position.z;
     let best = null;
@@ -1719,8 +1897,13 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
       const ahead = groundH(walker.x + Math.sin(walker.yaw) * 10, walker.z + Math.cos(walker.yaw) * 10) - groundH(walker.x, walker.z);
       walker.pitch += (clamp(Math.atan2(ahead, 10) * .7, -.4, .4) - walker.pitch) * Math.min(1, dt * 1.2);
     }
-    const gy = groundH(walker.x, walker.z) + 1.8 + (fwd ? Math.sin(walker.step) * .07 : 0);
+    if (walker.jy > 0) {
+      walker.vy -= 22 * dt; walker.jy += walker.vy * dt;
+      if (walker.jy <= 0) { walker.jy = 0; walker.vy = 0; footstep(); }
+    }
+    const gy = groundH(walker.x, walker.z) + 1.8 + (fwd && walker.jy <= 0 ? Math.sin(walker.step) * .07 : 0);
     walker.y += (gy - walker.y) * Math.min(1, dt * 10);
+    if (walker.jy > 0) walker.y = gy + walker.jy;
   }
 
   // ---------- treasure hunt ----------
@@ -1831,7 +2014,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     auto: 'Vista cinemática automática. Arrastra para tomar el control.',
     orbit: mobile ? 'Arrastra con un dedo para girar, pellizca para acercar y toca dos veces para centrar la vista en un punto.' : 'Arrastra para girar, rueda o pellizco para acercar y doble clic para centrar la vista en un punto.',
     birds: 'La cámara sigue a la bandada. Cuando el halcón ataca, las aves se dispersan.',
-    walk: mobile ? 'Paseas a pie por la isla y hay 8 tesoros escondidos (la flecha de abajo señala el más cercano): mantén pulsados los botones de abajo para andar y girar. La vista mira al frente sola; si quieres, mira alrededor con un dedo. Toca tierra en el minimapa para ir allí.' : 'Paseas a pie por la isla y hay 8 tesoros escondidos (la flecha de abajo señala el más cercano): W S o ↑ ↓ para andar y A D o ← → para girar. Haz clic en la escena para mirar con el ratón sin arrastrar (Esc lo suelta). Si no lo mueves, la vista mira al frente sola.',
+    walk: mobile ? 'Paseas a pie por la isla y hay 8 tesoros escondidos (la flecha de abajo señala el más cercano): mantén pulsados los botones de abajo para andar y girar. La vista mira al frente sola; si quieres, mira alrededor con un dedo. Toca tierra en el minimapa para ir allí.' : 'Paseas a pie por la isla y hay 8 tesoros escondidos (la flecha de abajo señala el más cercano): W S o ↑ ↓ para andar, A D o ← → para girar y Espacio para saltar. Haz clic en la escena para mirar con el ratón sin arrastrar (Esc lo suelta). Si no lo mueves, la vista mira al frente sola.',
     boat: mobile ? 'Llevas el velero de vela naranja: mantén pulsados los botones de abajo para el timón y la velocidad. Si los sueltas, sigue en piloto automático. Prueba también la regata.' : 'Llevas el velero de vela naranja: ← → o A D para el timón, ↑ ↓ o W S para la velocidad. Si lo sueltas, sigue en piloto automático. Pulsa R para una regata entre boyas.'
   };
   const camBtns = [...document.querySelectorAll('[data-cam]')], helmBtns = [...document.querySelectorAll('#helm [data-k]')];
@@ -1848,6 +2031,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     $('hint').textContent = HINT[m];
     $('helm').hidden = m !== 'boat' && m !== 'walk';
     $('race').hidden = m !== 'boat';
+    $('jump').hidden = m !== 'walk' || !mobile;
     const lab = m === 'walk' ? [['← Girar', 'Girar a la izquierda'], ['Avanzar', 'Avanzar'], ['Atrás', 'Retroceder'], ['Girar →', 'Girar a la derecha']] : [['← Babor', 'Girar a babor'], ['Más', 'Más velocidad'], ['Menos', 'Menos velocidad'], ['Estribor →', 'Girar a estribor']];
     helmBtns.forEach((b, i) => { b.textContent = lab[i][0]; b.setAttribute('aria-label', lab[i][1]); });
     keys.clear();
@@ -1932,6 +2116,9 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     e.preventDefault(); keys.add(KEYMAP[e.key]);
   });
   addEventListener('keyup', e => { if (KEYMAP[e.key]) keys.delete(KEYMAP[e.key]); });
+  addEventListener('keydown', e => { if (e.key === ' ' && P.cam === 'walk' && !typing(e) && e.target.tagName !== 'BUTTON') { e.preventDefault(); jump(); } });
+  $('jump').addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+  $('jump').addEventListener('click', e => { if (e.detail === 0) jump(); });
   addEventListener('blur', () => keys.clear());
   document.querySelectorAll('#helm [data-k]').forEach(b => {
     const k = b.dataset.k, off = () => { keys.delete(k); b.classList.remove('on'); };
@@ -1959,6 +2146,11 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
   seaBtns.forEach(b => b.addEventListener('click', () => setSeason(b.dataset.season)));
   $('seasonFlow').addEventListener('change', () => { P.seasonFlow = $('seasonFlow').checked; });
   const SEASON_MSG = { spring: '¡Llega la primavera!', summer: '¡Llega el verano!', autumn: '¡Llega el otoño!', winter: '¡Llega el invierno!' };
+  function ringHour() {
+    if (!vCenters.length) return;
+    const c = camera.position, d = Math.min(...vCenters.map(v => Math.hypot(v[0] - c.x, v[1] - c.z)));
+    bells(Math.floor(P.hour) % 12 || 12, clamp(1 - d / 400, .2, 1));
+  }
   function dawn() {
     if (!P.seasonFlow) return;
     const nx = SEAS[(SEAS.indexOf(P.season) + 1) % 4];
@@ -2127,6 +2319,9 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     race.best = getBest();
     walker.seed = -1;
     placeTreasures();
+    placeMills(rng(seed * 23 + 3));
+    placeBonfires(rng(seed * 29 + 7));
+    placeButterflies(rng(seed * 31 + 1));
     placeVillagers();
     placeSheep();
     rockets.length = 0; fwShow = 0;
@@ -2151,7 +2346,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min((now - last) / 1000, .05), realDt = (now - last) / 1000; last = now; T += dt;
-    if (P.flow) { const h0 = P.hour; P.hour = (P.hour + dt * .2) % 24; if (h0 < 6.5 && P.hour >= 6.5) dawn(); uiT += dt; if (uiT > .25) { uiT = 0; ui.hour.value = P.hour; showHour(); } }
+    if (P.flow) { const h0 = P.hour; P.hour = (P.hour + dt * .2) % 24; if (h0 < 6.5 && P.hour >= 6.5) dawn(); if (Math.floor(h0) !== Math.floor(P.hour) && P.hour >= 8 && P.hour < 22) ringHour(); uiT += dt; if (uiT > .25) { uiT = 0; ui.hour.value = P.hour; showHour(); } }
     const flash = updateWeather(dt, T);
     setSky(P.hour, flash);
     waterU.uTime.value = T; skyU.uTime.value = T; rainU.uTime.value = T; smokeU.uTime.value = T; ffU.uTime.value = T;
@@ -2165,6 +2360,9 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     updateBalloon(dt, T);
     updateMeteor(dt);
     updateTreasures(T);
+    updateMills(dt);
+    updateBonfires(dt, T);
+    updateButterflies(T);
     updateVillagers(dt);
     updateSheep(dt);
     updateFireworks(dt);
