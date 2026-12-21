@@ -4,7 +4,7 @@
 
 Escena 3D interactiva en el navegador: islas, mar, barcos con estela, un velero que puedes pilotar, pueblos con humo, un faro, una bandada de aves perseguida por un halcón, luciérnagas, aurora, arcoíris y tormentas, todo generado por código en tiempo real. No usa modelos, texturas ni archivos de sonido; todo está en un solo archivo, `index.html`, con [three.js](https://threejs.org/) r128 cargado desde cdnjs.
 
-Hecho por Claude Opus 5.5 (esfuerzo alto).
+**Versión actual: 3.1** · Hecho por Claude Opus 5.5 (esfuerzo alto).
 
 ## Cómo abrirlo
 
@@ -37,3 +37,12 @@ Abre `index.html` en un navegador moderno con conexión a internet (para cargar 
 | Vida | Pueblos con ventanas que se encienden y humo de chimeneas, luciérnagas, miles de árboles y nubes con sombras |
 | Sonido | Web Audio con ruido filtrado y osciladores, sin archivos |
 | Rendimiento | Resolución que se ajusta sola según los FPS |
+
+## Versiones
+
+| Versión | Novedades |
+| --- | --- |
+| 3.1 | Número de versión visible en la página y enlace a las novedades. |
+| 3.0 | Velero pilotable, estelas de los barcos, halcón que caza a la bandada, luciérnagas, humo de chimeneas, aurora, arcoíris, gaviotas y grillos, fotos y semillas para compartir por enlace. |
+| 2.0 | Clima con nubes y tormentas (lluvia, rayos, viento), barcos que flotan sobre las olas, pueblos con ventanas encendidas, sonido sintetizado, hasta 1 000 aves, doble clic para centrar la vista y resolución automática. |
+| 1.0 | Primera versión: terreno procedural, agua con olas de Gerstner, cielo con día y noche, faro, bandada de aves y bosques. |
