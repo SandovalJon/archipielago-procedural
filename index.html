@@ -4,40 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Archipiélago procedural</title>
-<meta name="claude:search" content="Escena 3D interactiva de un archipiélago generado por código, con mar animado, barcos que flotan sobre las olas, pueblos, un faro, una bandada de aves, ciclo de día y noche y tormentas con lluvia y rayos. Se puede girar la cámara, cambiar la hora, el clima, el oleaje y el número de aves, activar sonido sintetizado o generar islas nuevas. Es una demo técnica de WebGL y three.js, parecida a un simulador de mundo procedural.">
+<meta name="claude:search" content="Escena 3D interactiva de un archipiélago generado por código, con mar animado, barcos con estela, un velero que se puede pilotar, pueblos con humo, un faro, una bandada de aves perseguida por un halcón, luciérnagas, arcoíris, aurora y tormentas con lluvia y rayos. Se puede cambiar la hora, el clima, el oleaje y las aves, hacer fotos, oír sonido sintetizado y compartir cada isla por su semilla. Es una demo técnica de WebGL y three.js, parecida a un simulador de mundo procedural.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b1726;--ink:#eef4f7;--muted:#a9bccb;--panel:rgba(9,22,34,.86);--line:rgba(255,255,255,.13);--acc:#ff5a36}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
 #app{position:fixed;inset:0}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
 canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--acc)}
-#hd{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:16px;max-width:min(440px,calc(100% - 340px));pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.4)}
+#hd{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:16px;max-width:min(440px,calc(100% - 350px));pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.4)}
 h1{font:600 clamp(30px,4.4vw,48px)/1.05 Outfit,Inter,system-ui,sans-serif;margin:0 0 8px}
-#hd p{margin:0;font-size:16px;max-width:42ch}
+#hd p{margin:0;font-size:16px;max-width:44ch}
 #hd small{display:block;margin-top:6px;font-size:13px;color:#e2ecf2}
-aside{position:absolute;right:16px;top:16px;width:310px;max-height:calc(100% - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+aside{position:absolute;right:16px;top:16px;width:318px;max-height:calc(100% - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style-position:inside}
 #ctl>div{padding:0 16px 16px}
-.row{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px}
+.row{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;gap:8px}
 label,.lbl{font-weight:600}
 output{color:var(--muted);font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:32px;accent-color:var(--acc);margin:2px 0 0}
 .chk{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:400}
 .chk input{width:20px;height:20px;accent-color:var(--acc)}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:8px;background:rgba(255,255,255,.06);border-radius:10px;padding:4px}
-button{font:600 14px Inter,system-ui,sans-serif;color:var(--ink);background:transparent;border:0;border-radius:8px;min-height:44px;cursor:pointer;padding:0 8px}
-button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg.quad{grid-template-columns:repeat(2,minmax(0,1fr))}
+button,a.btn{font:600 14px Inter,system-ui,sans-serif;color:var(--ink);background:transparent;border:0;border-radius:8px;min-height:44px;cursor:pointer;padding:0 8px;text-decoration:none;display:inline-grid;place-items:center}
+button:focus-visible,a.btn:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.two button{background:rgba(255,255,255,.08)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}
+.three button,#go,#copy{background:rgba(255,255,255,.08)}
 #snd[aria-pressed=true]{background:var(--acc);color:#fff}
-#regen{width:100%;margin-top:8px;background:#f2f0ea;color:#10223a}
-#seed{display:block;text-align:center;color:var(--muted);font-size:13px;margin-top:6px}
+#regen{width:100%;margin-top:14px;background:#f2f0ea;color:#10223a}
+.seedrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:10px}
+#seedIn{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:8px;height:44px;padding:0 10px;width:100%}
+#go{min-width:56px}
+#copy{width:100%;margin-top:8px}
+#seedInfo,#copyMsg{display:block;text-align:center;color:var(--muted);font-size:13px;margin-top:6px;overflow-wrap:anywhere}
 #stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 #stats b{display:block;font:600 22px/1.1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums}
 #stats span{font-size:13px;color:var(--muted)}
@@ -47,9 +53,19 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 #what summary{padding:12px 0}
 #what ul{margin:0;padding-left:18px;font-size:14px;color:#d4e1ea}
 #what li{margin-bottom:6px}
+#helm{position:absolute;left:50%;transform:translateX(-50%);bottom:20px;display:grid;grid-template-columns:repeat(4,auto);gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;touch-action:none;user-select:none;-webkit-user-select:none}
+#helm button{background:rgba(255,255,255,.08);min-width:64px}
+#helm button.on{background:var(--acc);color:#fff}
+#knots{grid-column:1/-1;text-align:center;font-size:13px;padding-bottom:2px}
 #show{position:absolute;right:16px;bottom:16px;display:none;background:rgba(9,22,34,.7);border:1px solid var(--line);padding:0 14px}
-#app.clean #hd,#app.clean aside{display:none}
-#app.clean #show{display:block}
+#app.clean #hd,#app.clean aside,#app.clean #helm{display:none}
+#app.clean #show{display:inline-grid}
+#shot{position:absolute;inset:0;background:rgba(3,8,14,.8);display:grid;place-items:center;padding:16px}
+#shot figure{margin:0;display:grid;gap:10px;justify-items:center;max-width:100%}
+#shot img{max-width:min(92vw,1100px);max-height:70vh;border-radius:10px;border:1px solid var(--line)}
+#shot figcaption{font-size:14px;color:#d4e1ea;text-align:center}
+#shot .acts{display:flex;gap:8px}
+#shot .acts>*{background:#f2f0ea;color:#10223a;padding:0 18px}
 #load{position:absolute;inset:0;display:grid;place-items:center;background:var(--bg);font-size:16px;color:var(--muted);transition:opacity .6s}
 #load.off{opacity:0;pointer-events:none}
 @media(max-width:760px){
@@ -57,6 +73,8 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
  #hd p{font-size:15px}
  #hd small{display:none}
  aside{left:12px;right:12px;top:auto;bottom:max(12px,env(safe-area-inset-bottom,0px));width:auto;max-height:55%}
+ #helm{top:150px;bottom:auto}
+ #helm button{min-width:56px}
 }
 @media(prefers-reduced-motion:reduce){#load{transition:none}}
 </style>
@@ -87,18 +105,27 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
     <div class="row"><label for="birds">Aves</label><output id="birdsOut">220</output></div>
     <input type="range" id="birds" min="0" max="1000" step="10" value="220">
     <div class="row"><span class="lbl">Cámara</span></div>
-    <div class="seg" role="group" aria-label="Cámara">
+    <div class="seg quad" role="group" aria-label="Cámara">
      <button type="button" data-cam="auto" aria-pressed="true">Cinemática</button>
      <button type="button" data-cam="orbit" aria-pressed="false">Libre</button>
      <button type="button" data-cam="birds" aria-pressed="false">Seguir aves</button>
+     <button type="button" data-cam="boat" aria-pressed="false">Navegar</button>
     </div>
-    <p class="hint">Arrastra para girar, rueda o pellizco para acercar y doble clic para centrar la vista en un punto.</p>
-    <div class="two">
+    <p class="hint" id="hint">Vista cinemática automática. Arrastra para tomar el control.</p>
+    <div class="three">
      <button type="button" id="snd" aria-pressed="false">Sonido</button>
-     <button type="button" id="hide">Ocultar interfaz</button>
+     <button type="button" id="photo">Foto</button>
+     <button type="button" id="hide">Ocultar</button>
     </div>
     <button type="button" id="regen">Generar islas nuevas</button>
-    <span id="seed">Semilla –</span>
+    <div class="seedrow">
+     <label for="seedIn">Semilla</label>
+     <input id="seedIn" type="number" inputmode="numeric" min="0" max="9999999" step="1">
+     <button type="button" id="go">Ir</button>
+    </div>
+    <span id="seedInfo">–</span>
+    <button type="button" id="copy">Copiar enlace de esta isla</button>
+    <span id="copyMsg"></span>
     <div id="stats">
      <div><b id="fps">–</b><span>FPS</span></div>
      <div><b id="tris">–</b><span>triángulos</span></div>
@@ -110,18 +137,32 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
      <ul>
       <li>Terreno: ruido fractal con deformación de dominio sobre 66 000 vértices, coloreado por altura y pendiente.</li>
       <li>Agua: shader propio con cuatro olas de Gerstner, reflejo de Fresnel y espuma según la profundidad real del fondo.</li>
-      <li>Barcos: la misma fórmula de olas se calcula también en JavaScript, así que suben, cabecean y se escoran con cada ola, y esquivan la costa.</li>
-      <li>Clima: despejado, nublado o tormenta con lluvia, rayos, viento y mar más bravo; la luz y la niebla siguen la hora y el tiempo.</li>
-      <li>Bandada: hasta 1 000 aves con el algoritmo boids sobre una rejilla espacial, esquivando el relieve.</li>
-      <li>Pueblos y bosques: casas con ventanas que se encienden de noche, miles de árboles y nubes con sombras, en pocas llamadas de dibujo.</li>
-      <li>Sonido: mar, viento, lluvia y truenos sintetizados al momento, sin archivos de audio.</li>
-      <li>Rendimiento: baja o sube la resolución sola para mantener la fluidez.</li>
+      <li>Barcos: la misma fórmula de olas se calcula en JavaScript, así que flotan, cabecean, se escoran y dejan estela. Uno se puede pilotar.</li>
+      <li>Cielo y clima: sol, luna, estrellas, aurora en noches claras y arcoíris tras la tormenta; lluvia, rayos, viento y mar bravo.</li>
+      <li>Bandada: hasta 1 000 aves con el algoritmo boids sobre una rejilla espacial, que se dispersan cuando las caza un halcón.</li>
+      <li>Vida: pueblos con humo en las chimeneas y ventanas que se encienden, luciérnagas de noche y miles de árboles con sombras.</li>
+      <li>Sonido: mar, viento, lluvia, truenos, gaviotas y grillos sintetizados al momento, sin archivos de audio.</li>
+      <li>Rendimiento: la resolución baja o sube sola para mantener la fluidez.</li>
      </ul>
     </details>
    </div>
   </details>
  </aside>
+ <div id="helm" hidden>
+  <button type="button" data-k="left" aria-label="Girar a babor">← Babor</button>
+  <button type="button" data-k="up" aria-label="Más velocidad">Más</button>
+  <button type="button" data-k="down" aria-label="Menos velocidad">Menos</button>
+  <button type="button" data-k="right" aria-label="Girar a estribor">Estribor →</button>
+  <output id="knots">–</output>
+ </div>
  <button type="button" id="show">Mostrar interfaz</button>
+ <div id="shot" hidden role="dialog" aria-modal="true" aria-label="Foto de la escena">
+  <figure>
+   <img id="shotImg" alt="Foto de la escena del archipiélago">
+   <figcaption>Haz clic derecho o mantén pulsada la imagen para guardarla.</figcaption>
+   <div class="acts"><a class="btn" id="shotDl" download="archipielago.jpg" hidden>Descargar</a><button type="button" id="shotClose">Cerrar</button></div>
+  </figure>
+ </div>
  <div id="load">Cargando el motor 3D…</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -130,6 +171,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const PUBLIC_URL = 'https://sandovaljon.github.io/archipielago-procedural/';
 
 if (!window.THREE) {
   $('load').textContent = 'No se pudo cargar el motor 3D. Revisa la conexión y vuelve a cargar la página.';
@@ -143,7 +185,8 @@ function init(st) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const S = 600, SEG = 256, G = SEG + 1, STEP = S / SEG;
   const WAVES = [[1, .6, .11, 72], [-.4, 1, .09, 41], [.7, -.8, .07, 29], [-1, -.3, .05, 23]];
-  let seed = st.seed ?? (Math.random() * 1e6 | 0);
+  const hashSeed = () => { const m = /^#semilla-(\d{1,7})$/.exec(location.hash); return m ? +m[1] : null; };
+  let seed = hashSeed() ?? st.seed ?? (Math.random() * 1e6 | 0);
   const P = {
     hour: st.hour ?? 16.5,
     flow: st.flow ?? !reduce,
@@ -165,12 +208,14 @@ function init(st) {
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0xa9d8f5, 0.0017);
   const camera = new THREE.PerspectiveCamera(55, 1, 0.5, 4000);
+  const pxU = { value: 1 };
   const resize = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    pxU.value = pr * h / 900;
   };
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
@@ -217,6 +262,15 @@ function init(st) {
     scene.add(m);
     return m;
   }
+  function glowTexture() {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,240,200,.5)'); gr.addColorStop(1, 'rgba(255,220,150,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  }
+  const glowTex = glowTexture();
+  const glowMat = () => new THREE.SpriteMaterial({ map: glowTex, color: '#ffd27a', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 });
 
   // ---------- terrain ----------
   const tGeo = new THREE.PlaneGeometry(S, S, SEG, SEG);
@@ -273,15 +327,16 @@ function init(st) {
     hTex.needsUpdate = true;
   }
 
-  // ---------- sky ----------
+  // ---------- sky (sun, moon, stars, aurora, rainbow) ----------
   const skyU = {
     uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) },
-    uSunCol: { value: new THREE.Color() }, uNight: { value: 0 }, uStars: { value: 0 }, uTime: { value: 0 }
+    uSunCol: { value: new THREE.Color() }, uNight: { value: 0 }, uStars: { value: 0 }, uTime: { value: 0 },
+    uAurora: { value: 0 }, uRainbow: { value: 0 }
   };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1800, 32, 16), new THREE.ShaderMaterial({
     uniforms: skyU, side: THREE.BackSide, depthWrite: false,
     vertexShader: `varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `uniform vec3 uZen,uHor,uSunDir,uSunCol;uniform float uNight,uStars,uTime;varying vec3 vDir;
+    fragmentShader: `uniform vec3 uZen,uHor,uSunDir,uSunCol;uniform float uNight,uStars,uTime,uAurora,uRainbow;varying vec3 vDir;
 float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 void main(){vec3 d=normalize(vDir);float y=d.y;
 vec3 col=y>0.?mix(uHor,uZen,pow(clamp(y,0.,1.),.45)):uHor;
@@ -292,6 +347,15 @@ col+=(vec3(.86,.9,1.)*smoothstep(.99935,.9996,m)+vec3(.45,.55,.8)*pow(max(m,0.),
 vec3 p=d*180.;vec3 c=floor(p);float h=hash(c);
 float st=step(.992,h)*smoothstep(.28,0.,length(fract(p)-.5))*(.6+.4*sin(uTime*2.+h*60.));
 col+=vec3(st)*uStars*smoothstep(0.,.25,y);
+if(uAurora>.001){float az=atan(d.z,d.x);
+float yb=.3+.07*sin(az*3.+uTime*.05)+.03*sin(az*11.-uTime*.13);
+float band=exp(-pow((y-yb)/.1,2.));
+float cur=pow(.5+.5*sin(az*38.+sin(az*6.+uTime*.25)*4.+uTime*.4),2.);
+vec3 ac=mix(vec3(.1,.95,.55),vec3(.6,.25,.9),smoothstep(yb,yb+.14,y));
+col+=ac*band*(.35+.65*cur)*uAurora*.5*smoothstep(-.3,.5,-d.z);}
+if(uRainbow>.001){float ang=acos(clamp(m,-1.,1.));float rt=(ang-.69)/.055;
+vec3 rb=.5+.5*cos(6.28318*((1.-clamp(rt,0.,1.))*.8+vec3(0.,.33,.67)));
+col+=rb*uRainbow*smoothstep(0.,.2,rt)*smoothstep(1.,.8,rt)*smoothstep(0.,.06,y)*.32;}
 gl_FragColor=vec4(col,1.);}`
   }));
   sky.renderOrder = -1;
@@ -429,6 +493,9 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
   const lamp = new THREE.PointLight('#ffd27a', 0, 90, 1.5);
   lamp.position.y = 24.3;
   lh.add(lamp);
+  const lampGlow = new THREE.Sprite(glowMat());
+  lampGlow.position.y = 24.3; lampGlow.scale.setScalar(24);
+  lh.add(lampGlow);
   scene.add(lh);
   function placeLighthouse(r) {
     const cand = [];
@@ -444,8 +511,8 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
     lh.position.set(c[0], c[2] - .6, c[1]);
   }
 
-  // ---------- villages (instanced) ----------
-  const MAXH = 90;
+  // ---------- villages (instanced) + chimney smoke ----------
+  const MAXH = 90, SPH = 7;
   const wallGeo = new THREE.BoxGeometry(1, 1, 1); wallGeo.translate(0, .5, 0);
   const roofGeo = new THREE.ConeGeometry(.85, 1, 4); roofGeo.rotateY(Math.PI / 4); roofGeo.translate(0, .5, 0);
   const walls = inst(wallGeo, new THREE.MeshStandardMaterial({ roughness: .85 }), MAXH, true);
@@ -455,6 +522,21 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
   const WALLC = ['#f1ede4', '#e9dcc0', '#f3e3c3', '#dfe7ea', '#efd9c9'], ROOFC = ['#b5442e', '#9c3b28', '#6b4b3a', '#c25a3c'];
   const houses = [];
   const mH = new THREE.Matrix4(), mL = new THREE.Matrix4(), mW = new THREE.Matrix4(), qH = new THREE.Quaternion(), vP = new THREE.Vector3(), vS = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), Q0 = new THREE.Quaternion(), YAX = new THREE.Vector3(0, 1, 0);
+  const smokePos = new Float32Array(MAXH * SPH * 3), smokePh = new Float32Array(MAXH * SPH);
+  const smokeGeo = new THREE.BufferGeometry();
+  smokeGeo.setAttribute('position', new THREE.BufferAttribute(smokePos, 3));
+  smokeGeo.setAttribute('aPh', new THREE.BufferAttribute(smokePh, 1));
+  const smokeU = { uTime: { value: 0 }, uWind: rainU.uWind, uPx: pxU, uOp: { value: .35 }, uCol: { value: new THREE.Color('#d9dde2') } };
+  const smoke = new THREE.Points(smokeGeo, new THREE.ShaderMaterial({
+    uniforms: smokeU, transparent: true, depthWrite: false,
+    vertexShader: `uniform float uTime,uPx;uniform vec2 uWind;attribute float aPh;varying float vA;
+void main(){float t=fract(uTime*.06+aPh);vec3 p=position+vec3(uWind.x*t*1.2,t*22.,uWind.y*t*1.2);
+vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=max((40.+t*170.)*uPx/-mv.z,1.);vA=(1.-t)*smoothstep(0.,.08,t);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader: `uniform float uOp;uniform vec3 uCol;varying float vA;
+void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(uCol,smoothstep(.5,.1,d)*vA*uOp);}`
+  }));
+  smoke.frustumCulled = false;
+  scene.add(smoke);
   function placeHouses(r) {
     houses.length = 0;
     const centers = [];
@@ -464,7 +546,7 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
       if (centers.some(c => Math.hypot(c[0] - x, c[1] - z) < 90) || Math.hypot(x - lh.position.x, z - lh.position.z) < 25) continue;
       centers.push([x, z]);
     }
-    let n = 0;
+    let n = 0, ns = 0;
     for (const [cx, cz] of centers) {
       const want = 12 + (r() * 18 | 0);
       let placed = 0;
@@ -472,12 +554,12 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
         const a = r() * 6.28, d = 4 + r() * 30, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d, h = groundH(x, z);
         if (h < 2.8 || h > 20 || slopeAt(x, z) > .45) continue;
         if (houses.some(o => Math.hypot(o[0] - x, o[1] - z) < 7) || Math.hypot(x - lh.position.x, z - lh.position.z) < 12) continue;
-        const w = 3 + r() * 1.6, hh = 2.4 + r() * 1.2, dp = 3 + r() * 1.4, rot = Math.atan2(cx - x, cz - z) + (r() - .5) * .6;
+        const w = 3 + r() * 1.6, hh = 2.4 + r() * 1.2, dp = 3 + r() * 1.4, rot = Math.atan2(cx - x, cz - z) + (r() - .5) * .6, roofH = 1.4 + r() * .8;
         const y = Math.min(groundH(x - 2, z - 2), groundH(x + 2, z - 2), groundH(x - 2, z + 2), groundH(x + 2, z + 2)) - .3;
         const base = h - y + hh;
         dummy.position.set(x, y, z); dummy.rotation.set(0, rot, 0); dummy.scale.set(w, base, dp); dummy.updateMatrix();
         walls.setMatrixAt(n, dummy.matrix); walls.setColorAt(n, tc.set(WALLC[r() * WALLC.length | 0]));
-        dummy.position.y = y + base; dummy.scale.set(w, 1.4 + r() * .8, dp); dummy.updateMatrix();
+        dummy.position.y = y + base; dummy.scale.set(w, roofH, dp); dummy.updateMatrix();
         roofs.setMatrixAt(n, dummy.matrix); roofs.setColorAt(n, tc.set(ROOFC[r() * ROOFC.length | 0]));
         mH.compose(vP.set(x, y, z), qH.setFromAxisAngle(YAX, rot), ONE);
         const wy = base - hh * .5;
@@ -488,11 +570,17 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
           wins.setMatrixAt(n * 4 + j, mW);
           wins.setColorAt(n * 4 + j, r() < .6 ? tc.setRGB(1, .76, .4) : tc.setRGB(.1, .1, .12));
         });
+        if (r() < .45) for (let j = 0; j < SPH; j++) {
+          smokePos.set([x + Math.sin(rot) * .8, y + base + roofH * .55, z + Math.cos(rot) * .8], ns * 3);
+          smokePh[ns++] = j / SPH + r() * .05;
+        }
         houses.push([x, z]); n++; placed++;
       }
     }
     walls.count = roofs.count = n; wins.count = n * 4;
     for (const m of [walls, roofs, wins]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+    smokeGeo.attributes.position.needsUpdate = smokeGeo.attributes.aPh.needsUpdate = true;
+    smokeGeo.setDrawRange(0, ns);
   }
 
   // ---------- trees (instanced) ----------
@@ -524,8 +612,36 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
     trees.instanceColor.needsUpdate = true;
   }
 
-  // ---------- boats ----------
-  const NBOAT = 7;
+  // ---------- fireflies ----------
+  const NF = 700;
+  const ffPos = new Float32Array(NF * 3), ffPh = new Float32Array(NF);
+  const ffGeo = new THREE.BufferGeometry();
+  ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+  ffGeo.setAttribute('aPh', new THREE.BufferAttribute(ffPh, 1));
+  const ffU = { uTime: { value: 0 }, uOn: { value: 0 }, uPx: pxU };
+  const fireflies = new THREE.Points(ffGeo, new THREE.ShaderMaterial({
+    uniforms: ffU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `uniform float uTime,uOn,uPx;attribute float aPh;varying float vA;
+void main(){vec3 p=position+vec3(sin(uTime*.7+aPh*6.)*1.6,sin(uTime*1.1+aPh*9.)*.9,cos(uTime*.6+aPh*4.)*1.6);
+vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=max(70.*uPx/-mv.z,1.5);
+vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader: `varying float vA;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(.85,1.,.45,smoothstep(.5,0.,d)*vA);}`
+  }));
+  fireflies.frustumCulled = false;
+  scene.add(fireflies);
+  function placeFireflies(r) {
+    let n = 0;
+    for (let k = 0; k < 30000 && n < NF; k++) {
+      const x = (r() - .5) * S * .9, z = (r() - .5) * S * .9, h = groundH(x, z);
+      if (h < 2.5 || h > 26 || fbm(x * .02 + 100, z * .02, 3) < .45) continue;
+      ffPos.set([x, h + 1 + r() * 5, z], n * 3); ffPh[n++] = r();
+    }
+    ffGeo.attributes.position.needsUpdate = ffGeo.attributes.aPh.needsUpdate = true;
+    ffGeo.setDrawRange(0, n);
+  }
+
+  // ---------- boats + wakes ----------
+  const NBOAT = 7, WN = 40;
   const hullGeo = new THREE.BoxGeometry(2.6, 1.4, 8, 1, 1, 2);
   { const p = hullGeo.attributes.position;
     for (let i = 0; i < p.count; i++) {
@@ -539,19 +655,35 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
   sailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 1.6, .4, 0, 10, .4, 0, 1.6, -3.4, 0, 9, .8, 0, 1.8, 3.7, 0, 1.8, .9]), 3));
   sailGeo.computeVertexNormals();
   const sailMat = new THREE.MeshStandardMaterial({ color: '#f4f1ea', side: THREE.DoubleSide, roughness: .9 });
+  const mySailMat = new THREE.MeshStandardMaterial({ color: '#ff5a36', side: THREE.DoubleSide, roughness: .9 });
   const mastGeo = new THREE.CylinderGeometry(.1, .13, 10, 6); mastGeo.translate(0, 5.4, .4);
   const lanternGeo = new THREE.SphereGeometry(.4, 8, 6);
   const lanternMat = new THREE.MeshBasicMaterial({ color: '#555555' });
-  const BOATC = ['#7a4a2a', '#1f4e79', '#b33a2e', '#2f6b4f', '#e9e4d8', '#3b3f46', '#c8962e'];
+  const lanternGlowMat = glowMat();
+  const BOATC = ['#e9e4d8', '#1f4e79', '#b33a2e', '#2f6b4f', '#7a4a2a', '#3b3f46', '#c8962e'];
   const boats = Array.from({ length: NBOAT }, (_, i) => {
     const g = new THREE.Group();
-    const parts = [new THREE.Mesh(hullGeo, new THREE.MeshStandardMaterial({ color: BOATC[i], roughness: .7 })), new THREE.Mesh(sailGeo, sailMat), new THREE.Mesh(mastGeo, iron), new THREE.Mesh(lanternGeo, lanternMat)];
+    const parts = [new THREE.Mesh(hullGeo, new THREE.MeshStandardMaterial({ color: BOATC[i], roughness: .7 })), new THREE.Mesh(sailGeo, i ? sailMat : mySailMat), new THREE.Mesh(mastGeo, iron), new THREE.Mesh(lanternGeo, lanternMat)];
     parts[3].position.set(0, 10.5, .4);
     parts.forEach(m => { m.castShadow = true; g.add(m); });
+    const glow = new THREE.Sprite(lanternGlowMat); glow.position.set(0, 10.5, .4); glow.scale.setScalar(5); g.add(glow);
     g.scale.setScalar(1.15);
     scene.add(g);
-    return { g, x: 0, z: 0, hd: 0, sp: 6, turn: 0, pitch: 0, roll: 0 };
+    return { g, x: 0, y: 0, z: 0, hd: 0, sp: 6, turn: 0, pitch: 0, roll: 0, manual: 0, trail: [] };
   });
+  const wkPos = new Float32Array(NBOAT * WN * 2 * 3), wkA = new Float32Array(NBOAT * WN * 2), wkIdx = [];
+  for (let b = 0; b < NBOAT; b++) for (let k = 0; k < WN - 1; k++) { const o = (b * WN + k) * 2; wkIdx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
+  const wkGeo = new THREE.BufferGeometry();
+  wkGeo.setAttribute('position', new THREE.BufferAttribute(wkPos, 3));
+  wkGeo.setAttribute('aA', new THREE.BufferAttribute(wkA, 1));
+  wkGeo.setIndex(wkIdx);
+  const wake = new THREE.Mesh(wkGeo, new THREE.ShaderMaterial({
+    uniforms: { uFogDen: waterU.uFogDen, uDay: waterU.uDay }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: `attribute float aA;varying float vA;varying float vD;void main(){vA=aA;vec4 w=modelMatrix*vec4(position,1.);vD=length(w.xyz-cameraPosition);gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader: `uniform float uFogDen,uDay;varying float vA;varying float vD;void main(){gl_FragColor=vec4(vec3(.95)*(.3+.7*uDay),vA*exp(-pow(vD*uFogDen,2.)));}`
+  }));
+  wake.frustumCulled = false;
+  scene.add(wake);
   function placeBoats(r) {
     const done = [];
     for (const b of boats) {
@@ -560,29 +692,58 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
         if (groundH(x, z) > -8 || Math.hypot(x, z) > 250 || done.some(o => Math.hypot(o.x - x, o.z - z) < 45)) continue;
         b.x = x; b.z = z; break;
       }
-      b.hd = r() * 6.28; b.sp = 5 + r() * 4; b.turn = 0;
+      b.hd = r() * 6.28; b.sp = 5 + r() * 4; b.turn = 0; b.manual = 0;
+      b.trail = Array.from({ length: WN }, () => [b.x, 0, b.z, b.hd]);
       done.push(b);
     }
   }
+  const keys = new Set();
+  let wakeT = 0;
   function updateBoats(dt, t) {
-    for (const b of boats) {
+    const me = boats[0], steering = P.cam === 'boat';
+    if (steering && keys.size) me.manual = 3;
+    wakeT += dt;
+    const sample = wakeT > .15;
+    if (sample) wakeT = 0;
+    boats.forEach((b, bi) => {
       const fx = Math.sin(b.hd), fz = Math.cos(b.hd), r = Math.hypot(b.x, b.z);
-      const probe = a => { const s = Math.sin(b.hd + a), c = Math.cos(b.hd + a); return groundH(b.x + s * 30, b.z + c * 30) + (r > 240 ? (s * b.x + c * b.z) / r * 25 : 0); };
-      if (groundH(b.x + fx * 30, b.z + fz * 30) > -4 || r > 255) b.turn += (probe(.7) < probe(-.7) ? 1 : -1) * dt * 1.5;
-      else b.turn += (Math.random() - .5) * dt * .6 - b.turn * dt * .3;
-      b.turn = clamp(b.turn, -.35, .35);
+      if (b.manual > 0 && steering) {
+        b.manual -= dt;
+        const steer = (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0), thr = (keys.has('up') ? 1 : 0) - (keys.has('down') ? 1 : 0);
+        b.turn += (steer * .55 - b.turn) * Math.min(1, dt * 3);
+        b.sp = clamp(b.sp + thr * dt * 5, 2, 18);
+      } else {
+        const probe = a => { const s = Math.sin(b.hd + a), c = Math.cos(b.hd + a); return groundH(b.x + s * 30, b.z + c * 30) + (r > 240 ? (s * b.x + c * b.z) / r * 25 : 0); };
+        if (groundH(b.x + fx * 30, b.z + fz * 30) > -4 || r > 255) b.turn += (probe(.7) < probe(-.7) ? 1 : -1) * dt * 1.5;
+        else b.turn += (Math.random() - .5) * dt * .6 - b.turn * dt * .3;
+        b.turn = clamp(b.turn, -.35, .35);
+        if (bi === 0) b.sp += (7 - b.sp) * dt * .2;
+      }
       b.hd += b.turn * dt;
       const sp = b.sp * (1 + .5 * wx.storm), nx = b.x + fx * sp * dt, nz = b.z + fz * sp * dt;
-      if (groundH(nx, nz) < -2) { b.x = nx; b.z = nz; } else b.hd += 2 * dt;
+      if (groundH(nx, nz) < -2 && Math.hypot(nx, nz) < 290) { b.x = nx; b.z = nz; } else { b.hd += 2 * dt; if (bi === 0) b.sp = Math.max(2, b.sp * .9); }
       const rx = Math.cos(b.hd), rz = -Math.sin(b.hd);
       const y0 = waveH(b.x, b.z, t), hf = waveH(b.x + fx * 3.5, b.z + fz * 3.5, t), hb = waveH(b.x - fx * 3.5, b.z - fz * 3.5, t);
       const hr = waveH(b.x + rx * 1.6, b.z + rz * 1.6, t), hl = waveH(b.x - rx * 1.6, b.z - rz * 1.6, t);
       const k = Math.min(1, dt * 6);
       b.pitch += (Math.atan2(hb - hf, 7) - b.pitch) * k;
       b.roll += (Math.atan2(hr - hl, 3.2) + b.turn * .5 + .06 + .1 * wx.storm - b.roll) * k;
+      b.y = y0;
       b.g.position.set(b.x, y0 - .15, b.z);
       b.g.rotation.set(b.pitch, b.hd, b.roll, 'YXZ');
-    }
+      // wake ribbon
+      if (sample) { b.trail.pop(); b.trail.unshift([b.x - fx * 4.4, 0, b.z - fz * 4.4, b.hd]); }
+      b.trail[0] = [b.x - fx * 4.4, 0, b.z - fz * 4.4, b.hd];
+      const vis = clamp(sp / 8, .3, 1);
+      for (let j = 0; j < WN; j++) {
+        const p = b.trail[j], age = j / (WN - 1), wdt = .7 + j * .2, px = Math.cos(p[3]), pz = -Math.sin(p[3]);
+        const yy = waveH(p[0], p[2], t) + .2, o = (bi * WN + j) * 2;
+        wkPos[o * 3] = p[0] - px * wdt; wkPos[o * 3 + 1] = yy; wkPos[o * 3 + 2] = p[2] - pz * wdt;
+        wkPos[o * 3 + 3] = p[0] + px * wdt; wkPos[o * 3 + 4] = yy; wkPos[o * 3 + 5] = p[2] + pz * wdt;
+        wkA[o] = wkA[o + 1] = (1 - age) ** 1.6 * .5 * vis * (j ? 1 : 0);
+      }
+    });
+    wkGeo.attributes.position.needsUpdate = wkGeo.attributes.aA.needsUpdate = true;
   }
 
   // ---------- clouds (instanced) ----------
@@ -618,7 +779,7 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
     clouds.instanceMatrix.needsUpdate = true;
   }
 
-  // ---------- birds: boids on a spatial hash ----------
+  // ---------- birds: boids on a spatial hash, chased by a hawk ----------
   const MAXB = 1000;
   const birdGeo = new THREE.BufferGeometry();
   birdGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
@@ -631,6 +792,11 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
   birds.castShadow = true;
   birds.frustumCulled = false;
   scene.add(birds);
+  const hawk = new THREE.Mesh(birdGeo, new THREE.MeshStandardMaterial({ color: '#5a3d24', side: THREE.DoubleSide, roughness: .8 }));
+  hawk.castShadow = true;
+  scene.add(hawk);
+  const hk = { p: new THREE.Vector3(0, 110, 0), v: new THREE.Vector3(20, 0, 0), ph: 0, hunt: false, timer: 10 };
+  const fc = new THREE.Vector3(0, 60, 0);
   const bp = new Float32Array(MAXB * 3), bv = new Float32Array(MAXB * 3), ph = new Float32Array(MAXB);
   const TB = 4096, CELL = 14;
   const cStart = new Int32Array(TB + 1), cFill = new Int32Array(TB), cItems = new Int32Array(MAXB), bHash = new Int32Array(MAXB), seen = new Int32Array(27);
@@ -641,8 +807,28 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
       const a = Math.random() * 6.28; bv[i * 3] = Math.cos(a) * 18; bv[i * 3 + 1] = 0; bv[i * 3 + 2] = Math.sin(a) * 18;
       ph[i] = Math.random() * 6.28;
     }
+    hk.p.set(0, 115, 0); hk.hunt = false; hk.timer = 10;
   }
-  const look = new THREE.Vector3();
+  const look = new THREE.Vector3(), hTmp = new THREE.Vector3();
+  function updateHawk(dt, t) {
+    hawk.visible = P.birds > 0;
+    if (!hawk.visible) return;
+    hk.timer -= dt;
+    if (hk.timer < 0) { hk.hunt = !hk.hunt; hk.timer = hk.hunt ? 9 : 14; }
+    if (hk.hunt) hTmp.copy(fc); else hTmp.set(Math.cos(t * .2) * 130, 118, Math.sin(t * .2) * 130);
+    hTmp.sub(hk.p).normalize().multiplyScalar(hk.hunt ? 34 : 16);
+    hk.v.addScaledVector(hTmp, dt);
+    const g = Math.max(groundH(hk.p.x, hk.p.z), 0) + 22;
+    if (hk.p.y < g) hk.v.y += (g - hk.p.y) * dt * 2;
+    const sp = hk.v.length(), mx = hk.hunt ? 36 : 22;
+    hk.v.multiplyScalar(clamp(sp, 10, mx) / (sp || 1));
+    hk.p.addScaledVector(hk.v, dt);
+    hk.ph += dt * (hk.hunt ? 7 : 3.5);
+    hawk.position.copy(hk.p);
+    look.copy(hk.p).add(hk.v);
+    hawk.lookAt(look);
+    hawk.scale.set(2.6, 2.6 * (.35 + (hk.hunt ? .9 : .4) * Math.sin(hk.ph)), 2.6);
+  }
   function updateBirds(dt, t) {
     const n = P.birds;
     cStart.fill(0);
@@ -654,7 +840,8 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
     cFill.set(cStart.subarray(0, TB));
     for (let i = 0; i < n; i++) cItems[cFill[bHash[i]]++] = i;
     const tx = Math.cos(t * .11) * 150, ty = 62 + Math.sin(t * .23) * 14, tz = Math.sin(t * .07) * 150;
-    const gust = 1 + wx.storm * .8;
+    const gust = 1 + wx.storm * .8, hx = hk.p.x, hy = hk.p.y, hz = hk.p.z;
+    let sxAll = 0, syAll = 0, szAll = 0;
     for (let i = 0; i < n; i++) {
       const i3 = i * 3, x = bp[i3], y = bp[i3 + 1], z = bp[i3 + 2];
       const ix = Math.floor(x / CELL), iy = Math.floor(y / CELL), iz = Math.floor(z / CELL);
@@ -680,6 +867,8 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
         az += (vz / cnt - bv[i3 + 2]) * .9 + (cz / cnt - z) * .35;
       }
       ax += sx * 14 + (tx - x) * .012 + rainU.uWind.value.x * .15 * wx.storm; ay += sy * 14 + (ty - y) * .012; az += sz * 14 + (tz - z) * .012;
+      const fdx = x - hx, fdy = y - hy, fdz = z - hz, fd = Math.hypot(fdx, fdy, fdz);
+      if (fd < 45 && hawk.visible) { const k = (1 - fd / 45) * 110 / (fd + .1); ax += fdx * k; ay += fdy * k; az += fdz * k; }
       const g = Math.max(groundH(x, z), groundH(x + bv[i3] * 1.5, z + bv[i3 + 2] * 1.5), 0) + 18;
       if (y < g) ay += (g - y) * 1.6;
       if (y > 115) ay -= (y - 115) * .5;
@@ -690,8 +879,9 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
       nvx *= cs; nvy *= cs; nvz *= cs;
       bv[i3] = nvx; bv[i3 + 1] = nvy; bv[i3 + 2] = nvz;
       bp[i3] = x + nvx * dt; bp[i3 + 1] = y + nvy * dt; bp[i3 + 2] = z + nvz * dt;
+      sxAll += bp[i3]; syAll += bp[i3 + 1]; szAll += bp[i3 + 2];
       const glide = nvy < -3 ? .35 : 1;
-      ph[i] += dt * (9 + (nvy > 2 ? 4 : 0));
+      ph[i] += dt * (9 + (nvy > 2 ? 4 : 0) + (fd < 45 ? 6 : 0));
       dummy.position.set(bp[i3], bp[i3 + 1], bp[i3 + 2]);
       look.set(bp[i3] + nvx, bp[i3 + 1] + nvy, bp[i3 + 2] + nvz);
       dummy.lookAt(look);
@@ -699,16 +889,18 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
       dummy.updateMatrix();
       birds.setMatrixAt(i, dummy.matrix);
     }
+    if (n) fc.set(sxAll / n, syAll / n, szAll / n);
     birds.count = n;
     birds.instanceMatrix.needsUpdate = true;
   }
 
   // ---------- weather state ----------
   const WX = { clear: [0, 0], cloudy: [.65, 0], storm: [1, 1] };
-  const wx = { over: WX[P.weather][0], storm: WX[P.weather][1], next: 4, pulses: [] };
+  const wx = { over: WX[P.weather][0], storm: WX[P.weather][1], next: 4, pulses: [], after: 0 };
   function updateWeather(dt, t) {
     const [o, s] = WX[P.weather], k = 1 - Math.exp(-dt * .5);
     wx.over += (o - wx.over) * k; wx.storm += (s - wx.storm) * k;
+    wx.after = Math.max(0, wx.after - dt / 70);
     waterU.uAmp.value = P.waves * (1 + .9 * wx.storm);
     rainU.uWind.value.set(6 + 18 * wx.storm, 2 + 6 * wx.storm);
     rainU.uOp.value = smooth(.15, .8, wx.storm) * .55;
@@ -734,14 +926,16 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
     gz: new THREE.Color('#5f6b78'), gh: new THREE.Color('#9aa4ad'), flash: new THREE.Color('#dfe8ff'),
     sunW: new THREE.Color('#fff4e0'), sunO: new THREE.Color('#ff9a52'), moon: new THREE.Color('#9fb6ff'),
     lampOff: new THREE.Color('#cfd8dc'), lampOn: new THREE.Color('#fff1b8'), glass: new THREE.Color('#3c4a57'), W: new THREE.Color('#ffffff'),
-    cloudO: new THREE.Color('#ffc2a1'), cloudS: new THREE.Color('#545b66')
+    cloudO: new THREE.Color('#ffc2a1'), cloudS: new THREE.Color('#545b66'), smokeD: new THREE.Color('#d9dde2')
   };
   const sunDir = new THREE.Vector3(), L = new THREE.Vector3(), zen = new THREE.Color(), hor = new THREE.Color(), lc = new THREE.Color(), gc = new THREE.Color();
+  const lightK = { day: 1, night: 0 };
   function setSky(hour, flash) {
     const a = (hour - 6) / 24 * Math.PI * 2;
     sunDir.set(Math.cos(a) * .85, Math.sin(a), .45).normalize();
     const e = sunDir.y, ov = wx.over;
     const day = smooth(-.05, .35, e), dusk = clamp(1 - Math.abs(e - .03) / .2, 0, 1) * (1 - .7 * ov), night = 1 - smooth(-.22, 0, e);
+    lightK.day = day; lightK.night = night;
     const bright = .1 + .9 * day;
     zen.copy(K.nz).lerp(K.dz, day).lerp(K.sz, dusk * .55).lerp(gc.copy(K.gz).multiplyScalar(bright * (1 - .45 * wx.storm)), ov * .8).lerp(K.flash, flash * .55);
     hor.copy(K.nh).lerp(K.dh, day).lerp(K.sh, dusk * .85).lerp(gc.copy(K.gh).multiplyScalar(bright * (1 - .4 * wx.storm)), ov * .8).lerp(K.flash, flash * .45);
@@ -757,18 +951,26 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
     skyU.uZen.value.copy(zen); skyU.uHor.value.copy(hor); skyU.uSunDir.value.copy(sunDir);
     skyU.uSunCol.value.copy(K.sunW).lerp(K.sunO, dusk).multiplyScalar(smooth(-.1, .05, e) * (1 - ov));
     skyU.uNight.value = night * (1 - .85 * ov); skyU.uStars.value = night * (1 - ov);
+    skyU.uAurora.value = night * (1 - ov) * .9;
+    const sunLow = smooth(.02, .12, e) * (1 - smooth(.55, .75, e));
+    skyU.uRainbow.value = sunLow * Math.max(smooth(.05, .3, wx.storm) * (1 - smooth(.5, .85, wx.storm)), wx.after) * (1 - .6 * ov);
     waterU.uSunDir.value.copy(L); waterU.uSunCol.value.copy(lc).multiplyScalar(Math.min(inten * 1.4, 1.6));
     waterU.uZen.value.copy(zen); waterU.uHor.value.copy(hor); waterU.uDay.value = (.2 + .8 * day) * (1 - .35 * ov) + flash * .4;
     cloudMat.color.copy(K.W).lerp(K.cloudO, dusk * .8).lerp(K.cloudS, wx.storm * .85 + ov * .15);
     const on = Math.max(1 - smooth(-.05, .12, e), wx.storm * .8);
     beamMat.color.copy(K.lampOn).multiplyScalar(on * .5); beams.visible = on > .01;
     lampMat.color.copy(K.lampOff).lerp(K.lampOn, on); lamp.intensity = on * 2.2;
+    lampGlow.material.opacity = on * .9; lanternGlowMat.opacity = on * .8;
     winMat.color.copy(K.glass).lerp(K.W, on);
     lanternMat.color.copy(K.lampOff).multiplyScalar(.4).lerp(K.lampOn, on);
+    ffU.uOn.value = night * (1 - wx.storm);
+    fireflies.visible = ffU.uOn.value > .01;
+    smokeU.uCol.value.copy(K.smokeD).multiplyScalar(.15 + .85 * bright);
+    smokeU.uOp.value = .32 * (1 - .7 * wx.storm);
   }
 
   // ---------- sound (synthesised) ----------
-  let ac = null, gSea, gWind, gRain, noiseW;
+  let ac = null, gSea, gWind, gRain, gCr, noiseW, gullT = 3;
   function startAudio() {
     ac = new (window.AudioContext || window.webkitAudioContext)();
     const len = ac.sampleRate * 3, bufB = ac.createBuffer(1, len, ac.sampleRate), bufW = ac.createBuffer(1, len, ac.sampleRate);
@@ -787,6 +989,9 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
     gSea = chain(bufB, 'lowpass', 650, .5);
     gWind = chain(bufW, 'bandpass', 520, .8);
     gRain = chain(bufW, 'highpass', 2600, .4);
+    const cr = ac.createOscillator(); cr.frequency.value = 4700;
+    gCr = ac.createGain(); gCr.gain.value = 0;
+    cr.connect(gCr); gCr.connect(master); cr.start();
   }
   function thunder(delay) {
     if (!ac || ac.state !== 'running') return;
@@ -796,14 +1001,32 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
     s.connect(f); f.connect(g); g.connect(ac.destination);
     s.start(t0, Math.random()); s.stop(t0 + 3.1);
   }
+  function gull(vol) {
+    const t0 = ac.currentTime + .05, calls = 2 + (Math.random() * 3 | 0);
+    const pan = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain();
+    if (pan.pan) pan.pan.value = Math.random() * 1.4 - .7;
+    pan.connect(ac.destination);
+    for (let k = 0; k < calls; k++) {
+      const st = t0 + k * (.38 + Math.random() * .1), o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(1350 + Math.random() * 300, st); o.frequency.exponentialRampToValueAtTime(880, st + .3);
+      f.type = 'bandpass'; f.frequency.value = 1300; f.Q.value = 1.5;
+      g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(vol, st + .04); g.gain.exponentialRampToValueAtTime(.001, st + .34);
+      o.connect(f); f.connect(g); g.connect(pan); o.start(st); o.stop(st + .36);
+    }
+  }
   let audT = 0;
   function updateAudio(dt, t) {
     if (!ac || ac.state !== 'running') return;
-    audT += dt; if (audT < .1) return; audT = 0;
+    audT += dt; if (audT < .1) return;
+    const step = audT; audT = 0;
     const near = 1 - clamp((camera.position.y - 10) / 260, 0, 1) * .7, now = ac.currentTime;
     gSea.gain.setTargetAtTime(.32 * near * (.55 + .45 * Math.sin(t * .55)) * (.5 + .3 * waterU.uAmp.value), now, .3);
     gWind.gain.setTargetAtTime(.03 + .22 * wx.storm + .04 * wx.over, now, .5);
     gRain.gain.setTargetAtTime(.28 * smooth(.15, .8, wx.storm), now, .5);
+    gCr.gain.setTargetAtTime(Math.sin(t * 14) > .3 ? .012 * lightK.night * (1 - wx.storm) : 0, now, .01);
+    gullT -= step;
+    if (gullT < 0) { gullT = 4 + Math.random() * 9; if (lightK.day > .4 && wx.storm < .3) gull(.06 * near); }
   }
   const sndBtn = $('snd');
   sndBtn.addEventListener('click', async () => {
@@ -828,21 +1051,31 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
       if (mode === 'auto') {
         cam.theta += dt * .05; cam.radius = 290 + 70 * Math.sin(t * .11); cam.phi = .3 + .13 * Math.sin(t * .07);
         orbitPos(want); wantLook.copy(cam.target);
+      } else if (mode === 'boat') {
+        const b = boats[0], fx = Math.sin(b.hd), fz = Math.cos(b.hd);
+        want.set(b.x - fx * 30, b.y + 10, b.z - fz * 30);
+        wantLook.set(b.x + fx * 14, b.y + 4, b.z + fz * 14);
       } else {
-        let cx = 0, cy = 0, cz = 0, vx = 0, vy = 0, vz = 0; const n = P.birds;
-        for (let i = 0; i < n; i++) { cx += bp[i * 3]; cy += bp[i * 3 + 1]; cz += bp[i * 3 + 2]; vx += bv[i * 3]; vy += bv[i * 3 + 1]; vz += bv[i * 3 + 2]; }
-        cx /= n; cy /= n; cz /= n;
-        const l = Math.hypot(vx, vy, vz) || 1;
-        want.set(cx - vx / l * 48, cy + 14 - vy / l * 20, cz - vz / l * 48);
-        wantLook.set(cx, cy, cz);
+        const l = Math.hypot(...bv.subarray(0, 3)) || 1;
+        let vx = 0, vy = 0, vz = 0; const n = P.birds;
+        for (let i = 0; i < n; i++) { vx += bv[i * 3]; vy += bv[i * 3 + 1]; vz += bv[i * 3 + 2]; }
+        const lv = Math.hypot(vx, vy, vz) || l;
+        want.set(fc.x - vx / lv * 48, fc.y + 14 - vy / lv * 20, fc.z - vz / lv * 48);
+        wantLook.copy(fc);
       }
-      const k = 1 - Math.exp(-dt * (mode === 'birds' ? 2.2 : 1.4));
+      const k = 1 - Math.exp(-dt * (mode === 'auto' ? 1.4 : mode === 'boat' ? 3 : 2.2));
       camera.position.lerp(want, k); lookCur.lerp(wantLook, k);
     }
-    const g = Math.max(groundH(camera.position.x, camera.position.z), 0) + 4;
+    const g = Math.max(groundH(camera.position.x, camera.position.z), waveH(camera.position.x, camera.position.z, waterU.uTime.value)) + 3;
     if (camera.position.y < g) camera.position.y = g;
     camera.lookAt(lookCur);
   }
+  const HINT = {
+    auto: 'Vista cinemática automática. Arrastra para tomar el control.',
+    orbit: 'Arrastra para girar, rueda o pellizco para acercar y doble clic para centrar la vista en un punto.',
+    birds: 'La cámara sigue a la bandada. Cuando el halcón ataca, las aves se dispersan.',
+    boat: 'Llevas el velero de vela naranja: ← → o A D para el timón, ↑ ↓ o W S para la velocidad. Si lo sueltas, sigue en piloto automático.'
+  };
   const camBtns = [...document.querySelectorAll('[data-cam]')];
   function setCam(m) {
     if (m === 'orbit' && P.cam !== 'orbit') {
@@ -854,6 +1087,9 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
     if (m === 'auto') tgtGoal.set(0, 6, 0);
     P.cam = m;
     camBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.cam === m));
+    $('hint').textContent = HINT[m];
+    $('helm').hidden = m !== 'boat';
+    if (m !== 'boat') keys.clear();
   }
   camBtns.forEach(b => b.addEventListener('click', () => setCam(b.dataset.cam)));
 
@@ -889,10 +1125,26 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
     cam.radius = Math.min(cam.radius, 160);
   });
   canvas.addEventListener('keydown', e => {
+    if (P.cam === 'boat') return;
     const k = { ArrowLeft: [.08, 0, 1], ArrowRight: [-.08, 0, 1], ArrowUp: [0, .05, 1], ArrowDown: [0, -.05, 1], '+': [0, 0, .9], '=': [0, 0, .9], '-': [0, 0, 1.1] }[e.key];
     if (!k) return;
     e.preventDefault(); setCam('orbit');
     cam.theta += k[0]; cam.phi = clamp(cam.phi + k[1], .06, 1.45); cam.radius = clamp(cam.radius * k[2], 40, 520);
+  });
+
+  // helm: keyboard and on-screen buttons
+  const KEYMAP = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down' };
+  const typing = e => /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+  addEventListener('keydown', e => {
+    if (P.cam !== 'boat' || typing(e) || !KEYMAP[e.key]) return;
+    e.preventDefault(); keys.add(KEYMAP[e.key]);
+  });
+  addEventListener('keyup', e => { if (KEYMAP[e.key]) keys.delete(KEYMAP[e.key]); });
+  addEventListener('blur', () => keys.clear());
+  document.querySelectorAll('#helm [data-k]').forEach(b => {
+    const k = b.dataset.k, off = () => { keys.delete(k); b.classList.remove('on'); };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); keys.add(k); b.classList.add('on'); });
+    b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
   });
 
   // ---------- UI ----------
@@ -901,14 +1153,17 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
   const showHour = () => { $('hourOut').textContent = fmtHour(P.hour) + ' · ' + phase(P.hour); };
   const ui = { hour: $('hour'), flow: $('flow'), waves: $('waves'), birds: $('birds') };
   const wxBtns = [...document.querySelectorAll('[data-wx]')];
-  const setWx = w => { P.weather = w; wxBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.wx === w)); };
+  const setWx = w => {
+    if (P.weather === 'storm' && w !== 'storm') wx.after = 1;
+    P.weather = w; wxBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.wx === w));
+  };
   wxBtns.forEach(b => b.addEventListener('click', () => setWx(b.dataset.wx)));
   const syncUI = () => {
     ui.hour.value = P.hour; showHour();
     ui.flow.checked = P.flow;
     ui.waves.value = P.waves; $('wavesOut').textContent = (+P.waves).toFixed(1);
     ui.birds.value = P.birds; $('birdsOut').textContent = P.birds;
-    setWx(P.weather);
+    wxBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.wx === P.weather));
   };
   ui.hour.addEventListener('input', () => { P.hour = +ui.hour.value; P.flow = false; ui.flow.checked = false; showHour(); });
   ui.flow.addEventListener('change', () => { P.flow = ui.flow.checked; });
@@ -919,7 +1174,34 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
   const toggleUI = () => { app.classList.toggle('clean'); (app.classList.contains('clean') ? $('show') : $('hide')).focus(); };
   $('hide').addEventListener('click', toggleUI);
   $('show').addEventListener('click', toggleUI);
-  addEventListener('keydown', e => { if ((e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.metaKey && !e.altKey) toggleUI(); });
+  addEventListener('keydown', e => { if ((e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) toggleUI(); });
+
+  // photo
+  const shot = $('shot');
+  $('photo').addEventListener('click', () => {
+    renderer.render(scene, camera);
+    const url = canvas.toDataURL('image/jpeg', .92);
+    $('shotImg').src = url;
+    const dl = $('shotDl');
+    if (/github\.io$/.test(location.hostname)) { dl.href = url; dl.download = 'archipielago-' + seed + '.jpg'; dl.hidden = false; }
+    shot.hidden = false; $('shotClose').focus();
+  });
+  const closeShot = () => { shot.hidden = true; $('photo').focus(); };
+  $('shotClose').addEventListener('click', closeShot);
+  shot.addEventListener('click', e => { if (e.target === shot) closeShot(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !shot.hidden) closeShot(); });
+
+  // seeds and links
+  const seedIn = $('seedIn');
+  const goSeed = s => { if (!Number.isFinite(s) || s < 0) return; seed = Math.floor(s) % 10000000; generate(); };
+  $('go').addEventListener('click', () => goSeed(+seedIn.value));
+  seedIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); goSeed(+seedIn.value); } });
+  addEventListener('hashchange', () => { const s = hashSeed(); if (s !== null && s !== seed) goSeed(s); });
+  $('copy').addEventListener('click', async () => {
+    const link = PUBLIC_URL + '#semilla-' + seed;
+    try { await navigator.clipboard.writeText(link); $('copyMsg').textContent = 'Enlace copiado: ' + link; }
+    catch (e) { $('copyMsg').textContent = 'Cópialo a mano: ' + link; }
+  });
 
   function generate() {
     const t0 = performance.now();
@@ -932,10 +1214,14 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
     placeLighthouse(r);
     placeHouses(r);
     placeTrees(r);
+    placeFireflies(r);
     placeBoats(r);
     resetBirds();
-    $('seed').textContent = 'Semilla ' + seed + ' · ' + trees.count.toLocaleString('es') + ' árboles · ' + walls.count + ' casas';
+    seedIn.value = seed;
+    $('seedInfo').textContent = trees.count.toLocaleString('es') + ' árboles · ' + walls.count + ' casas · ' + NBOAT + ' barcos';
+    $('copyMsg').textContent = '';
     $('gen').textContent = Math.round(performance.now() - t0);
+    try { history.replaceState(null, '', '#semilla-' + seed); } catch (e) { }
   }
   $('regen').addEventListener('click', () => { seed = Math.random() * 1e6 | 0; generate(); });
 
@@ -953,13 +1239,15 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
     if (P.flow) { P.hour = (P.hour + dt * .2) % 24; uiT += dt; if (uiT > .25) { uiT = 0; ui.hour.value = P.hour; showHour(); } }
     const flash = updateWeather(dt, T);
     setSky(P.hour, flash);
-    waterU.uTime.value = T; skyU.uTime.value = T; rainU.uTime.value = T;
+    waterU.uTime.value = T; skyU.uTime.value = T; rainU.uTime.value = T; smokeU.uTime.value = T; ffU.uTime.value = T;
     beams.rotation.y += dt * .9;
+    updateHawk(dt, T);
     updateBirds(dt, T);
     updateBoats(dt, T);
     updateClouds(dt);
     updateCamera(dt, T);
     updateAudio(dt, T);
+    if (P.cam === 'boat') $('knots').textContent = 'Velocidad: ' + Math.round(boats[0].sp * (1 + .5 * wx.storm) * 1.94) + ' nudos';
     sky.position.copy(camera.position);
     rainU.uCam.value.copy(camera.position);
     renderer.render(scene, camera);

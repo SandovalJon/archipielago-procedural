@@ -1,6 +1,8 @@
 # Archipiélago procedural
 
-Escena 3D interactiva en el navegador: islas, mar, barcos, pueblos, un faro, una bandada de aves y tormentas, todo generado por código en tiempo real. No usa modelos, texturas ni archivos de sonido; todo está en un solo archivo, `index.html`, con [three.js](https://threejs.org/) r128 cargado desde cdnjs.
+**Demo en vivo: https://sandovaljon.github.io/archipielago-procedural/**
+
+Escena 3D interactiva en el navegador: islas, mar, barcos con estela, un velero que puedes pilotar, pueblos con humo, un faro, una bandada de aves perseguida por un halcón, luciérnagas, aurora, arcoíris y tormentas, todo generado por código en tiempo real. No usa modelos, texturas ni archivos de sonido; todo está en un solo archivo, `index.html`, con [three.js](https://threejs.org/) r128 cargado desde cdnjs.
 
 Hecho por Claude Opus 5.5 (esfuerzo alto).
 
@@ -11,12 +13,17 @@ Abre `index.html` en un navegador moderno con conexión a internet (para cargar 
 ## Controles
 
 - **Hora del día**: mueve el sol, o deja que el tiempo avance solo.
-- **Clima**: despejado, nublado o tormenta (lluvia, rayos, viento y mar más bravo).
+- **Clima**: despejado, nublado o tormenta (lluvia, rayos, viento y mar más bravo). Al despejar con el sol bajo sale el arcoíris.
 - **Oleaje** y **aves** (hasta 1 000).
-- **Cámara**: cinemática, libre o siguiendo a las aves. Arrastra para girar, rueda o pellizco para acercar y doble clic para centrar la vista en un punto.
-- **Sonido**: mar, viento, lluvia y truenos sintetizados.
-- **Ocultar interfaz** (tecla H) para capturas limpias.
-- **Generar islas nuevas**: un archipiélago distinto con cada semilla.
+- **Cámara**:
+  - *Cinemática*: vuelo automático.
+  - *Libre*: arrastra para girar, rueda o pellizco para acercar, doble clic para centrar la vista en un punto.
+  - *Seguir aves*: va detrás de la bandada.
+  - *Navegar*: pilota el velero de vela naranja con ← → / A D (timón) y ↑ ↓ / W S (velocidad), o con los botones en pantalla. Si lo sueltas, sigue en piloto automático.
+- **Sonido**: mar, viento, lluvia, truenos, gaviotas y grillos sintetizados.
+- **Foto**: captura la escena para guardarla.
+- **Ocultar** (tecla H) para capturas limpias.
+- **Semilla**: cada archipiélago tiene un número. Escribe uno y pulsa *Ir*, genera islas nuevas o copia el enlace para compartir esa isla exacta (`#semilla-123456`).
 
 ## Qué hay dentro
 
@@ -24,9 +31,9 @@ Abre `index.html` en un navegador moderno con conexión a internet (para cargar 
 | --- | --- |
 | Terreno | Ruido fractal con deformación de dominio sobre 66 000 vértices, color por altura y pendiente |
 | Agua | Shader propio con cuatro olas de Gerstner, reflejo de Fresnel y espuma según la profundidad real |
-| Barcos | Las mismas olas calculadas también en JavaScript para que floten, cabeceen y se escoren |
-| Cielo | Sol, luna, estrellas y atardecer en la GPU; luz y niebla que siguen la hora y el clima |
-| Aves | Algoritmo boids (separación, alineación, cohesión) sobre una rejilla espacial |
-| Pueblos y bosques | Instancias con sombras; ventanas que se encienden de noche |
-| Sonido | Web Audio con ruido filtrado, sin archivos |
+| Barcos | Las mismas olas calculadas en JavaScript para que floten, cabeceen y se escoren; estelas en cinta y piloto automático que esquiva la costa |
+| Cielo | Sol, luna, estrellas, aurora y arcoíris en la GPU; luz y niebla que siguen la hora y el clima |
+| Aves | Boids (separación, alineación, cohesión) sobre una rejilla espacial, con un halcón depredador del que huyen |
+| Vida | Pueblos con ventanas que se encienden y humo de chimeneas, luciérnagas, miles de árboles y nubes con sombras |
+| Sonido | Web Audio con ruido filtrado y osciladores, sin archivos |
 | Rendimiento | Resolución que se ajusta sola según los FPS |
