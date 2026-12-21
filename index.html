@@ -104,7 +104,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
  <header id="hd">
   <h1>Archipiélago procedural</h1>
   <p>Islas, mar, barcos, delfines, ballenas, pueblos, faro, aves, tormentas y nieve, todo generado por código en tiempo real. Sin modelos, texturas ni archivos de sonido.</p>
-  <small>Versión 5.0 · Hecho por Claude Opus 5.5 (esfuerzo alto) en un solo archivo HTML.</small>
+  <small>Versión 5.0.1 · Hecho por Claude Opus 5.5 (esfuerzo alto) en un solo archivo HTML.</small>
  </header>
  <aside>
   <details id="ctl" open>
@@ -161,7 +161,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
      <div><b id="gen">–</b><span>ms al generar</span></div>
     </div>
     <p id="res">Resolución automática</p>
-    <p id="ver">Versión 5.0 · <a href="https://github.com/SandovalJon/archipielago-procedural/releases">novedades de cada versión</a></p>
+    <p id="ver">Versión 5.0.1 · <a href="https://github.com/SandovalJon/archipielago-procedural/releases">novedades de cada versión</a></p>
     <details id="what" class="more">
      <summary>Qué pone a prueba</summary>
      <ul>
@@ -1457,7 +1457,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
   });
 
   // ---------- walking on the islands ----------
-  const walker = { x: 0, z: 0, y: 5, yaw: 0, pitch: .2, step: 0, seed: -1 };
+  const walker = { x: 0, z: 0, y: 5, yaw: 0, pitch: .2, step: 0, seed: -1, lookT: 0 };
   function placeWalker() {
     const lx = lh.position.x, lz = lh.position.z;
     let best = null;
@@ -1467,7 +1467,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     }
     if (!best) best = [lx, lz, Math.max(groundH(lx, lz), 0)];
     walker.x = best[0]; walker.z = best[1]; walker.y = best[2] + 1.8;
-    walker.yaw = Math.atan2(lx - best[0], lz - best[1]); walker.pitch = .28; walker.seed = seed;
+    walker.yaw = Math.atan2(lx - best[0], lz - best[1]); walker.pitch = .28; walker.lookT = -3; walker.seed = seed;
   }
   function updateWalker(dt) {
     if (P.cam !== 'walk') return;
@@ -1476,6 +1476,11 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     if (fwd) {
       const sp = fwd * (fwd > 0 ? 7 : 4), nx = walker.x + Math.sin(walker.yaw) * sp * dt, nz = walker.z + Math.cos(walker.yaw) * sp * dt;
       if (groundH(nx, nz) > .8 && Math.abs(nx) < S / 2 - 4 && Math.abs(nz) < S / 2 - 4) { walker.x = nx; walker.z = nz; walker.step += dt * 9; }
+    }
+    walker.lookT += dt;
+    if (walker.lookT > 1.5) {
+      const ahead = groundH(walker.x + Math.sin(walker.yaw) * 10, walker.z + Math.cos(walker.yaw) * 10) - groundH(walker.x, walker.z);
+      walker.pitch += (clamp(Math.atan2(ahead, 10) * .7, -.4, .4) - walker.pitch) * Math.min(1, dt * 1.2);
     }
     const gy = groundH(walker.x, walker.z) + 1.8 + (fwd ? Math.sin(walker.step) * .07 : 0);
     walker.y += (gy - walker.y) * Math.min(1, dt * 10);
@@ -1527,7 +1532,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     auto: 'Vista cinemática automática. Arrastra para tomar el control.',
     orbit: mobile ? 'Arrastra con un dedo para girar, pellizca para acercar y toca dos veces para centrar la vista en un punto.' : 'Arrastra para girar, rueda o pellizco para acercar y doble clic para centrar la vista en un punto.',
     birds: 'La cámara sigue a la bandada. Cuando el halcón ataca, las aves se dispersan.',
-    walk: mobile ? 'Paseas a pie por la isla: mantén pulsados los botones de abajo para andar y girar, y arrastra con un dedo para mirar alrededor. Toca tierra en el minimapa para ir allí.' : 'Paseas a pie por la isla: W S o ↑ ↓ para andar, A D o ← → para girar y arrastra para mirar alrededor. Haz clic en tierra en el minimapa para ir allí.',
+    walk: mobile ? 'Paseas a pie por la isla: mantén pulsados los botones de abajo para andar y girar. La vista mira al frente sola; si quieres, mira alrededor con un dedo. Toca tierra en el minimapa para ir allí.' : 'Paseas a pie por la isla: W S o ↑ ↓ para andar y A D o ← → para girar. Haz clic en la escena para mirar con el ratón sin arrastrar (Esc lo suelta). Si no lo mueves, la vista mira al frente sola.',
     boat: mobile ? 'Llevas el velero de vela naranja: mantén pulsados los botones de abajo para el timón y la velocidad. Si los sueltas, sigue en piloto automático. Prueba también la regata.' : 'Llevas el velero de vela naranja: ← → o A D para el timón, ↑ ↓ o W S para la velocidad. Si lo sueltas, sigue en piloto automático. Pulsa R para una regata entre boyas.'
   };
   const camBtns = [...document.querySelectorAll('[data-cam]')], helmBtns = [...document.querySelectorAll('#helm [data-k]')];
@@ -1549,15 +1554,32 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     keys.clear();
     if (m !== 'boat' && race.on) endRace();
     if (m === 'walk' && walker.seed !== seed) placeWalker();
+    if (m !== 'walk' && document.pointerLockElement === canvas) document.exitPointerLock();
+    if (m === 'walk' && !mobile) banner('Haz clic en la escena para mirar con el ratón', 3000);
   }
   camBtns.forEach(b => b.addEventListener('click', () => { setCam(b.dataset.cam); if (mobile) $('ctl').open = false; }));
 
   const ptrs = new Map(); let pinch0 = 0, r0 = 0;
   const pdist = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
-  let down = null, lastTap = null;
+  let down = null, lastTap = null, lockFail = false;
+  document.addEventListener('pointerlockerror', () => { lockFail = true; });
+  document.addEventListener('mousemove', e => {
+    if (P.cam !== 'walk') return;
+    if (document.pointerLockElement === canvas || (lockFail && e.target === canvas && !e.buttons)) {
+      walker.yaw -= e.movementX * .0025;
+      walker.pitch = clamp(walker.pitch - e.movementY * .0025, -1.2, 1.2);
+      walker.lookT = 0;
+    }
+  });
   canvas.addEventListener('pointerdown', e => {
     down = { x: e.clientX, y: e.clientY, t: performance.now() };
     if (P.cam === 'boat') return;
+    if (P.cam === 'walk' && e.pointerType === 'mouse') {
+      if (!lockFail && document.pointerLockElement !== canvas) {
+        try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { lockFail = true; }); } catch (err) { lockFail = true; }
+      }
+      return;
+    }
     canvas.setPointerCapture(e.pointerId);
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (P.cam !== 'walk') setCam('orbit');
@@ -1567,7 +1589,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
   canvas.addEventListener('pointermove', e => {
     const p = ptrs.get(e.pointerId);
     if (!p) return;
-    if (ptrs.size === 1 && P.cam === 'walk') { walker.yaw += (e.clientX - p.x) * .004; walker.pitch = clamp(walker.pitch + (e.clientY - p.y) * .004, -1.2, 1.2); }
+    if (ptrs.size === 1 && P.cam === 'walk') { walker.yaw += (e.clientX - p.x) * .004; walker.pitch = clamp(walker.pitch + (e.clientY - p.y) * .004, -1.2, 1.2); walker.lookT = 0; }
     else if (ptrs.size === 1) { cam.theta -= (e.clientX - p.x) * .006; cam.phi = clamp(cam.phi + (e.clientY - p.y) * .005, .06, 1.45); }
     p.x = e.clientX; p.y = e.clientY;
     if (ptrs.size === 2 && P.cam !== 'walk') cam.radius = clamp(r0 * pinch0 / pdist(), 40, 520);

@@ -4,7 +4,7 @@
 
 Escena 3D interactiva en el navegador: islas, mar, barcos con estela, un velero que puedes pilotar, pueblos con humo, un faro, una bandada de aves perseguida por un halcón, luciérnagas, aurora, arcoíris y tormentas, todo generado por código en tiempo real. No usa modelos, texturas ni archivos de sonido; todo está en un solo archivo, `index.html`, con [three.js](https://threejs.org/) r128 cargado desde cdnjs.
 
-**Versión actual: 5.0** · Hecho por Claude Opus 5.5 (esfuerzo alto).
+**Versión actual: 5.0.1** · Hecho por Claude Opus 5.5 (esfuerzo alto).
 
 ## Cómo abrirlo
 
@@ -27,7 +27,7 @@ Abre `index.html` en un navegador moderno con conexión a internet (para cargar 
 - **Estación**: primavera, verano, otoño o invierno.
 - **Regata**: en *Navegar*, pulsa *Empezar regata* (o R) y pasa por las cinco boyas antes de volver a la salida.
 - **Minimapa**: haz clic en un punto para llevar allí la cámara (paseando a pie, te lleva allí si es tierra).
-- **Pasear a pie**: W S o ↑ ↓ para andar, A D o ← → para girar y arrastra para mirar alrededor.
+- **Pasear a pie**: W S o ↑ ↓ para andar y A D o ← → para girar. Haz clic en la escena para mirar con el ratón sin arrastrar (Esc lo suelta); si no lo mueves, la vista mira al frente sola.
 - **Atajos**: 1–5 cámaras, C clima, E estación, N islas nuevas, R regata, M sonido, P foto, F pantalla completa, H ocultar.
 - **En el móvil**: un dedo para girar, pellizco para acercar y doble toque para centrar; en *Navegar*, botones grandes para el timón.
 - **Semilla**: cada archipiélago tiene un número. Escribe uno y pulsa *Ir*, genera islas nuevas o copia el enlace para compartir esa isla exacta (`#semilla-123456`).
@@ -49,6 +49,7 @@ Abre `index.html` en un navegador moderno con conexión a internet (para cargar 
 
 | Versión | Novedades |
 | --- | --- |
+| 5.0.1 | Paseo a pie sin arrastrar: clic en la escena para mirar con el ratón (Esc lo suelta) y la vista se endereza sola mirando al frente. |
 | 5.0 | Modo *Pasear a pie* en primera persona por las islas, barco fantasma que repite tu mejor regata, una ballena que sale a respirar con su chorro, globo aerostático y estrellas fugaces. |
 | 4.0.1 | Corregido el timón: A/D, las flechas y los botones Babor/Estribor giraban al revés. |
 | 4.0 | Estaciones del año (en invierno nieva y la nieve cubre las islas; en otoño los árboles se vuelven rojos y naranjas), regata entre seis boyas con cronómetro y récord por isla, minimapa clicable, delfines que acompañan al velero, rayos visibles con ramas y atajos de teclado. |
