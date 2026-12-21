@@ -103,7 +103,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
  <header id="hd">
   <h1>Archipiélago procedural</h1>
   <p>Islas, mar, barcos, delfines, pueblos, faro, aves, tormentas y nieve, todo generado por código en tiempo real. Sin modelos, texturas ni archivos de sonido.</p>
-  <small>Versión 4.0 · Hecho por Claude Opus 5.5 (esfuerzo alto) en un solo archivo HTML.</small>
+  <small>Versión 4.0.1 · Hecho por Claude Opus 5.5 (esfuerzo alto) en un solo archivo HTML.</small>
  </header>
  <aside>
   <details id="ctl" open>
@@ -159,7 +159,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
      <div><b id="gen">–</b><span>ms al generar</span></div>
     </div>
     <p id="res">Resolución automática</p>
-    <p id="ver">Versión 4.0 · <a href="https://github.com/SandovalJon/archipielago-procedural/releases">novedades de cada versión</a></p>
+    <p id="ver">Versión 4.0.1 · <a href="https://github.com/SandovalJon/archipielago-procedural/releases">novedades de cada versión</a></p>
     <details id="what" class="more">
      <summary>Qué pone a prueba</summary>
      <ul>
@@ -798,7 +798,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
       const racing = bi === 0 && race.on;
       if ((b.manual > 0 && steering) || racing) {
         if (!racing) b.manual -= dt;
-        const steer = (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0), thr = (keys.has('up') ? 1 : 0) - (keys.has('down') ? 1 : 0);
+        const steer = (keys.has('left') ? 1 : 0) - (keys.has('right') ? 1 : 0), thr = (keys.has('up') ? 1 : 0) - (keys.has('down') ? 1 : 0);
         b.turn += (steer * .55 - b.turn) * Math.min(1, dt * 3);
         b.sp = racing && race.t < 0 ? 0 : clamp(b.sp + thr * dt * 5, 2, 18);
       } else {

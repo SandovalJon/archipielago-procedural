@@ -4,7 +4,7 @@
 
 Escena 3D interactiva en el navegador: islas, mar, barcos con estela, un velero que puedes pilotar, pueblos con humo, un faro, una bandada de aves perseguida por un halcón, luciérnagas, aurora, arcoíris y tormentas, todo generado por código en tiempo real. No usa modelos, texturas ni archivos de sonido; todo está en un solo archivo, `index.html`, con [three.js](https://threejs.org/) r128 cargado desde cdnjs.
 
-**Versión actual: 4.0** · Hecho por Claude Opus 5.5 (esfuerzo alto).
+**Versión actual: 4.0.1** · Hecho por Claude Opus 5.5 (esfuerzo alto).
 
 ## Cómo abrirlo
 
@@ -48,6 +48,7 @@ Abre `index.html` en un navegador moderno con conexión a internet (para cargar 
 
 | Versión | Novedades |
 | --- | --- |
+| 4.0.1 | Corregido el timón: A/D, las flechas y los botones Babor/Estribor giraban al revés. |
 | 4.0 | Estaciones del año (en invierno nieva y la nieve cubre las islas; en otoño los árboles se vuelven rojos y naranjas), regata entre seis boyas con cronómetro y récord por isla, minimapa clicable, delfines que acompañan al velero, rayos visibles con ramas y atajos de teclado. |
 | 3.2 | Adaptada al móvil: panel como hoja inferior que se cierra sola, timón con botones grandes, doble toque para centrar, pantalla completa, márgenes para la muesca y menos carga gráfica en teléfonos. La cámara del barco ya no se mete en la costa. |
 | 3.1 | Número de versión visible en la página y enlace a las novedades. |
