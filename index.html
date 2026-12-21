@@ -38,7 +38,7 @@ button:focus-visible,a.btn:focus-visible,summary:focus-visible,input:focus-visib
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
 .three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:14px}
 .three button,#go,#copy{background:rgba(255,255,255,.08)}
-#snd[aria-pressed=true]{background:var(--acc);color:#fff}
+#snd[aria-pressed=true],#mus[aria-pressed=true]{background:var(--acc);color:#fff}
 #regen{width:100%;margin-top:14px;background:#f2f0ea;color:#10223a}
 .seedrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:10px}
 #seedIn{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:8px;height:44px;padding:0 10px;width:100%}
@@ -104,7 +104,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
  <header id="hd">
   <h1>Archipiélago procedural</h1>
   <p>Islas, mar, barcos, delfines, ballenas, pueblos, faro, aves, tormentas y nieve, todo generado por código en tiempo real. Sin modelos, texturas ni archivos de sonido.</p>
-  <small>Versión 5.0.1 · Hecho por Claude Opus 5.5 (esfuerzo alto) en un solo archivo HTML.</small>
+  <small>Versión 6.0 · Hecho por Claude Opus 5.5 (esfuerzo alto) en un solo archivo HTML.</small>
  </header>
  <aside>
   <details id="ctl" open>
@@ -114,10 +114,11 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
     <input type="range" id="hour" min="0" max="24" step="0.05" value="16.5">
     <label class="chk"><input type="checkbox" id="flow" checked> El tiempo avanza</label>
     <div class="row"><span class="lbl">Clima</span></div>
-    <div class="seg" role="group" aria-label="Clima">
+    <div class="seg quad" role="group" aria-label="Clima">
      <button type="button" data-wx="clear" aria-pressed="true">Despejado</button>
      <button type="button" data-wx="cloudy" aria-pressed="false">Nublado</button>
      <button type="button" data-wx="storm" aria-pressed="false">Tormenta</button>
+     <button type="button" data-wx="fog" aria-pressed="false">Niebla</button>
     </div>
     <div class="row"><span class="lbl">Estación</span></div>
     <div class="seg quad" role="group" aria-label="Estación">
@@ -142,6 +143,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
     <label class="chk"><input type="checkbox" id="mapOn" checked> Minimapa</label>
     <div class="three">
      <button type="button" id="snd" aria-pressed="false">Sonido</button>
+     <button type="button" id="mus" aria-pressed="false">Música</button>
      <button type="button" id="photo">Foto</button>
      <button type="button" id="hide">Ocultar</button>
      <button type="button" id="fs">Pantalla completa</button>
@@ -161,7 +163,7 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
      <div><b id="gen">–</b><span>ms al generar</span></div>
     </div>
     <p id="res">Resolución automática</p>
-    <p id="ver">Versión 5.0.1 · <a href="https://github.com/SandovalJon/archipielago-procedural/releases">novedades de cada versión</a></p>
+    <p id="ver">Versión 6.0 · <a href="https://github.com/SandovalJon/archipielago-procedural/releases">novedades de cada versión</a></p>
     <details id="what" class="more">
      <summary>Qué pone a prueba</summary>
      <ul>
@@ -178,6 +180,9 @@ kbd{font:600 12px Inter,system-ui,sans-serif;background:rgba(255,255,255,.12);bo
       <li>Paseo a pie en primera persona: la cámara sigue el relieve y no deja entrar en el agua.</li>
       <li>Barco fantasma que repite tu mejor regata, guardado como una ruta de puntos.</li>
       <li>Una ballena que sale a respirar con su chorro de agua, un globo aerostático y estrellas fugaces.</li>
+      <li>Búsqueda de tesoros a pie: ocho cofres por isla que brillan al acercarte y se guardan al encontrarlos.</li>
+      <li>Niebla espesa con la sirena del faro, música ambiental que se compone sola y pasos al andar.</li>
+      <li>Fotos con aspecto de postal: título, semilla, hora, estación y clima sobre la imagen.</li>
       <li>Sonido: mar, viento, lluvia, truenos, gaviotas y grillos sintetizados al momento, sin archivos de audio.</li>
       <li>Rendimiento: la resolución baja o sube sola para mantener la fluidez.</li>
      </ul>
@@ -1108,7 +1113,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
   function updateBalloon(dt, t) {
     bal.x += (2.2 + 4 * wx.storm) * dt;
     if (bal.x > 340) { bal.x = -340; bal.z = (Math.random() - .5) * 300; }
-    balloon.visible = wx.storm < .35;
+    balloon.visible = wx.storm < .35 && wx.fog < .5;
     balloon.position.set(bal.x, 96 + Math.sin(t * .23) * 4, bal.z);
     balloon.rotation.y = t * .05;
     burner.material.opacity = (.25 + .75 * lightK.night) * (Math.sin(t * .7) > .6 ? .9 + .1 * Math.sin(t * 40) : .15);
@@ -1293,11 +1298,11 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
   }
 
   // ---------- weather state ----------
-  const WX = { clear: [0, 0], cloudy: [.65, 0], storm: [1, 1] };
-  const wx = { over: WX[P.weather][0], storm: WX[P.weather][1], next: 4, pulses: [], after: 0 };
+  const WX = { clear: [0, 0], cloudy: [.65, 0], storm: [1, 1], fog: [.4, 0] };
+  const wx = { over: WX[P.weather][0], storm: WX[P.weather][1], fog: P.weather === 'fog' ? 1 : 0, next: 4, pulses: [], after: 0 };
   function updateWeather(dt, t) {
     const [o, s] = WX[P.weather], k = 1 - Math.exp(-dt * .5);
-    wx.over += (o - wx.over) * k; wx.storm += (s - wx.storm) * k;
+    wx.over += (o - wx.over) * k; wx.storm += (s - wx.storm) * k; wx.fog += ((P.weather === 'fog' ? 1 : 0) - wx.fog) * k;
     wx.after = Math.max(0, wx.after - dt / 70);
     waterU.uAmp.value = P.waves * (1 + .9 * wx.storm);
     rainU.uWind.value.set(6 + 18 * wx.storm, 2 + 6 * wx.storm);
@@ -1327,7 +1332,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     gz: new THREE.Color('#5f6b78'), gh: new THREE.Color('#9aa4ad'), flash: new THREE.Color('#dfe8ff'),
     sunW: new THREE.Color('#fff4e0'), sunO: new THREE.Color('#ff9a52'), moon: new THREE.Color('#9fb6ff'),
     lampOff: new THREE.Color('#cfd8dc'), lampOn: new THREE.Color('#fff1b8'), glass: new THREE.Color('#3c4a57'), W: new THREE.Color('#ffffff'),
-    cloudO: new THREE.Color('#ffc2a1'), cloudS: new THREE.Color('#545b66'), smokeD: new THREE.Color('#d9dde2')
+    fogC: new THREE.Color('#b7c2c8'), cloudO: new THREE.Color('#ffc2a1'), cloudS: new THREE.Color('#545b66'), smokeD: new THREE.Color('#d9dde2')
   };
   const sunDir = new THREE.Vector3(), L = new THREE.Vector3(), zen = new THREE.Color(), hor = new THREE.Color(), lc = new THREE.Color(), gc = new THREE.Color();
   const lightK = { day: 1, night: 0 };
@@ -1340,6 +1345,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     const bright = .1 + .9 * day;
     zen.copy(K.nz).lerp(K.dz, day).lerp(K.sz, dusk * .55).lerp(gc.copy(K.gz).multiplyScalar(bright * (1 - .45 * wx.storm)), ov * .8).lerp(K.flash, flash * .55);
     hor.copy(K.nh).lerp(K.dh, day).lerp(K.sh, dusk * .85).lerp(gc.copy(K.gh).multiplyScalar(bright * (1 - .4 * wx.storm)), ov * .8).lerp(K.flash, flash * .45);
+    gc.copy(K.fogC).multiplyScalar(.12 + .88 * bright); zen.lerp(gc, wx.fog * .75); hor.lerp(gc, wx.fog * .9);
     let inten;
     if (e > -.08) { L.copy(sunDir); lc.copy(K.sunW).lerp(K.sunO, dusk); inten = 1.45 * smooth(-.08, .25, e); }
     else { L.copy(sunDir).negate(); lc.copy(K.moon); inten = .34 * (1 - smooth(-.3, -.08, e)); }
@@ -1347,18 +1353,18 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     sun.color.copy(lc); sun.intensity = inten;
     sun.position.copy(L).multiplyScalar(450);
     hemi.color.copy(zen).lerp(K.W, .25 * day); hemi.intensity = .22 + .45 * day + .15 * ov * day + flash * 1.4;
-    const fog = .0017 + .0007 * ov + .0007 * wx.storm;
+    const fog = .0017 + .0007 * ov + .0007 * wx.storm + .0034 * wx.fog;
     scene.fog.color.copy(hor); scene.fog.density = fog; waterU.uFogDen.value = fog;
     skyU.uZen.value.copy(zen); skyU.uHor.value.copy(hor); skyU.uSunDir.value.copy(sunDir);
-    skyU.uSunCol.value.copy(K.sunW).lerp(K.sunO, dusk).multiplyScalar(smooth(-.1, .05, e) * (1 - ov));
-    skyU.uNight.value = night * (1 - .85 * ov); skyU.uStars.value = night * (1 - ov);
-    skyU.uAurora.value = night * (1 - ov) * .9;
+    skyU.uSunCol.value.copy(K.sunW).lerp(K.sunO, dusk).multiplyScalar(smooth(-.1, .05, e) * (1 - ov) * (1 - wx.fog));
+    skyU.uNight.value = night * (1 - .85 * ov); skyU.uStars.value = night * (1 - ov) * (1 - wx.fog);
+    skyU.uAurora.value = night * (1 - ov) * (1 - wx.fog) * .9;
     const sunLow = smooth(.02, .12, e) * (1 - smooth(.55, .75, e));
     skyU.uRainbow.value = sunLow * Math.max(smooth(.05, .3, wx.storm) * (1 - smooth(.5, .85, wx.storm)), wx.after) * (1 - .6 * ov);
     waterU.uSunDir.value.copy(L); waterU.uSunCol.value.copy(lc).multiplyScalar(Math.min(inten * 1.4, 1.6));
     waterU.uZen.value.copy(zen); waterU.uHor.value.copy(hor); waterU.uDay.value = (.2 + .8 * day) * (1 - .35 * ov) + flash * .4;
     cloudMat.color.copy(K.W).lerp(K.cloudO, dusk * .8).lerp(K.cloudS, wx.storm * .85 + ov * .15);
-    const on = Math.max(1 - smooth(-.05, .12, e), wx.storm * .8);
+    const on = Math.max(1 - smooth(-.05, .12, e), wx.storm * .8, wx.fog * .9);
     beamMat.color.copy(K.lampOn).multiplyScalar(on * .5); beams.visible = on > .01;
     lampMat.color.copy(K.lampOff).lerp(K.lampOn, on); lamp.intensity = on * 2.2;
     lampGlow.material.opacity = on * .9; lanternGlowMat.opacity = on * .8;
@@ -1433,6 +1439,43 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.07, t0 + .6); g.gain.exponentialRampToValueAtTime(.001, t0 + 3.2);
     o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 3.3);
   }
+  let hornT = 3, musicOn = false, musT = 0, musN = 0, delayIn = null;
+  function foghorn(vol) {
+    if (!ac || ac.state !== 'running') return;
+    const t0 = ac.currentTime + .05, f = ac.createBiquadFilter(), g = ac.createGain();
+    f.type = 'lowpass'; f.frequency.value = 520; f.Q.value = 2;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.1 * vol, t0 + .25); g.gain.setValueAtTime(.1 * vol, t0 + 2.2); g.gain.exponentialRampToValueAtTime(.001, t0 + 3.4);
+    [98, 147.5].forEach(fr => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(fr, t0); o.frequency.setValueAtTime(fr, t0 + 2); o.frequency.exponentialRampToValueAtTime(fr * .78, t0 + 3); o.connect(f); o.start(t0); o.stop(t0 + 3.5); });
+    f.connect(g); g.connect(ac.destination);
+  }
+  const DAYS = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3], NIGHTS = [220, 261.6, 293.7, 329.6, 392, 440, 523.3];
+  function voice(f, t0, v, len) {
+    const o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), g2 = ac.createGain();
+    o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f * 2.002; g2.gain.value = .22;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .03); g.gain.exponentialRampToValueAtTime(.0008, t0 + len);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(ac.destination); g.connect(delayIn);
+    o.start(t0); o2.start(t0); o.stop(t0 + len + .05); o2.stop(t0 + len + .05);
+  }
+  function playNote() {
+    if (!delayIn) {
+      const d = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain();
+      d.delayTime.value = .42; fb.gain.value = .38; wet.gain.value = .45;
+      d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(ac.destination); delayIn = d;
+    }
+    const sc = lightK.night > .5 ? NIGHTS : DAYS, t0 = ac.currentTime + .02;
+    voice(sc[Math.random() * sc.length | 0] * (Math.random() < .25 ? .5 : 1), t0, .04, 2.6);
+    if (musN % 8 === 0) { voice(sc[0] / 2, t0, .028, 5.5); voice(sc[2] / 2, t0, .022, 5.5); voice(sc[4] / 2, t0, .018, 5.5); }
+    musN++;
+    musT = [.5, .75, 1, 1.5][Math.random() * 4 | 0] * (wx.storm > .5 || wx.fog > .5 ? 1.5 : 1);
+  }
+  function footstep() {
+    if (!ac || ac.state !== 'running') return;
+    const t0 = ac.currentTime, s2 = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s2.buffer = noiseW; s2.playbackRate.value = .8 + Math.random() * .4;
+    f.type = 'lowpass'; f.frequency.value = P.season === 'winter' ? 1800 : 850;
+    g.gain.setValueAtTime(.09, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + .09);
+    s2.connect(f); f.connect(g); g.connect(ac.destination); s2.start(t0, Math.random() * 2); s2.stop(t0 + .1);
+  }
   let audT = 0;
   function updateAudio(dt, t) {
     if (!ac || ac.state !== 'running') return;
@@ -1444,6 +1487,9 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     const warm = P.season !== 'winter';
     gRain.gain.setTargetAtTime(warm ? .28 * smooth(.15, .8, wx.storm) : 0, now, .5);
     gCr.gain.setTargetAtTime(warm && Math.sin(t * 14) > .3 ? .012 * lightK.night * (1 - wx.storm) : 0, now, .01);
+    hornT -= step;
+    if (hornT < 0) { hornT = 14 + Math.random() * 8; if (wx.fog > .6) foghorn(clamp(1 - Math.hypot(camera.position.x - lh.position.x, camera.position.z - lh.position.z) / 500, .25, 1)); }
+    if (musicOn) { musT -= step; if (musT < 0) playNote(); }
     gullT -= step;
     if (gullT < 0) { gullT = 4 + Math.random() * 9; if (lightK.day > .4 && wx.storm < .3) gull(.06 * near); }
   }
@@ -1453,7 +1499,18 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
       if (!ac) startAudio();
       if (ac.state === 'running') await ac.suspend(); else await ac.resume();
       sndBtn.setAttribute('aria-pressed', ac.state === 'running');
+      if (ac.state !== 'running') { musicOn = false; musBtn.setAttribute('aria-pressed', 'false'); }
     } catch (e) { sndBtn.textContent = 'Sin sonido'; sndBtn.disabled = true; }
+  });
+  const musBtn = $('mus');
+  musBtn.addEventListener('click', async () => {
+    try {
+      if (!ac) startAudio();
+      if (ac.state !== 'running') await ac.resume();
+      sndBtn.setAttribute('aria-pressed', ac.state === 'running');
+      musicOn = !musicOn; musT = 0;
+      musBtn.setAttribute('aria-pressed', musicOn);
+    } catch (e) { musBtn.disabled = true; }
   });
 
   // ---------- walking on the islands ----------
@@ -1475,7 +1532,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     walker.yaw += turn * dt * 1.6;
     if (fwd) {
       const sp = fwd * (fwd > 0 ? 7 : 4), nx = walker.x + Math.sin(walker.yaw) * sp * dt, nz = walker.z + Math.cos(walker.yaw) * sp * dt;
-      if (groundH(nx, nz) > .8 && Math.abs(nx) < S / 2 - 4 && Math.abs(nz) < S / 2 - 4) { walker.x = nx; walker.z = nz; walker.step += dt * 9; }
+      if (groundH(nx, nz) > .8 && Math.abs(nx) < S / 2 - 4 && Math.abs(nz) < S / 2 - 4) { walker.x = nx; walker.z = nz; const s0 = Math.floor(walker.step / Math.PI); walker.step += dt * 9; if (Math.floor(walker.step / Math.PI) !== s0) footstep(); }
     }
     walker.lookT += dt;
     if (walker.lookT > 1.5) {
@@ -1484,6 +1541,60 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     }
     const gy = groundH(walker.x, walker.z) + 1.8 + (fwd ? Math.sin(walker.step) * .07 : 0);
     walker.y += (gy - walker.y) * Math.min(1, dt * 10);
+  }
+
+  // ---------- treasure hunt ----------
+  const NT = 8;
+  const chestBody = new THREE.BoxGeometry(1.4, .8, .9); chestBody.translate(0, .4, 0);
+  const chestLid = new THREE.BoxGeometry(1.5, .35, 1); chestLid.translate(0, .97, 0);
+  const chestBand = new THREE.BoxGeometry(.24, 1.2, 1.04); chestBand.translate(0, .58, 0);
+  const woodMat = new THREE.MeshStandardMaterial({ color: '#7a4a24', roughness: .85 }), lidMat = new THREE.MeshStandardMaterial({ color: '#94592b', roughness: .8 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: '#e8b33a', roughness: .35, metalness: .6 });
+  const treasures = Array.from({ length: NT }, () => {
+    const g = new THREE.Group();
+    [[chestBody, woodMat], [chestLid, lidMat], [chestBand, goldMat]].forEach(([geo, m]) => { const me = new THREE.Mesh(geo, m); me.castShadow = me.receiveShadow = true; g.add(me); });
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ffd66b', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
+    glow.position.y = 1.9; glow.scale.setScalar(5); g.add(glow);
+    g.visible = false; scene.add(g);
+    return { g, glow, x: 0, z: 0, found: false, on: false };
+  });
+  let trCount = 0, trNear = Infinity;
+  const trKey = () => 'archipielago-tesoros-' + seed;
+  const trFound = () => treasures.filter(o => o.on && o.found).length;
+  function placeTreasures() {
+    const r = rng(seed * 13 + 5);
+    let saved = [], n = 0;
+    try { saved = JSON.parse(store.get(trKey())) || []; } catch (e) { }
+    for (let k = 0; k < 6000 && n < NT; k++) {
+      const x = (r() - .5) * S * .9, z = (r() - .5) * S * .9, h = groundH(x, z);
+      if (h < 3 || h > 40 || slopeAt(x, z) > .6) continue;
+      if (treasures.slice(0, n).some(o => Math.hypot(o.x - x, o.z - z) < 45)) continue;
+      if (houses.some(o => Math.hypot(o[0] - x, o[1] - z) < 6) || Math.hypot(x - lh.position.x, z - lh.position.z) < 8) continue;
+      const o = treasures[n];
+      o.x = x; o.z = z; o.found = saved.includes(n);
+      o.g.position.set(x, h - .15, z); o.g.rotation.y = r() * 6.28;
+      n++;
+    }
+    treasures.forEach((o, i) => { o.on = i < n; o.g.visible = o.on && !o.found; });
+    trCount = n;
+  }
+  function updateTreasures(t) {
+    let near = Infinity;
+    const c = camera.position;
+    treasures.forEach((o, i) => {
+      if (!o.g.visible) return;
+      o.glow.material.opacity = clamp(1 - Math.hypot(o.x - c.x, o.z - c.z) / 160, 0, 1) * (.45 + .3 * Math.sin(t * 3 + i)) * (.6 + .6 * lightK.night);
+      if (P.cam !== 'walk') return;
+      const d = Math.hypot(o.x - walker.x, o.z - walker.z);
+      near = Math.min(near, d);
+      if (d > 3) return;
+      o.found = true; o.g.visible = false;
+      store.set(trKey(), JSON.stringify(treasures.map((q, j) => q.on && q.found ? j : -1).filter(j => j >= 0)));
+      const f = trFound(), all = f === trCount;
+      banner(all ? '¡Has encontrado los ' + trCount + ' tesoros!' : '¡Tesoro! ' + f + ' de ' + trCount, all ? 4500 : 2200);
+      chime(all ? [523, 659, 784, 1047, 1319] : [784, 1047, 1319]);
+    });
+    trNear = near;
   }
 
   // ---------- camera ----------
@@ -1532,7 +1643,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     auto: 'Vista cinemática automática. Arrastra para tomar el control.',
     orbit: mobile ? 'Arrastra con un dedo para girar, pellizca para acercar y toca dos veces para centrar la vista en un punto.' : 'Arrastra para girar, rueda o pellizco para acercar y doble clic para centrar la vista en un punto.',
     birds: 'La cámara sigue a la bandada. Cuando el halcón ataca, las aves se dispersan.',
-    walk: mobile ? 'Paseas a pie por la isla: mantén pulsados los botones de abajo para andar y girar. La vista mira al frente sola; si quieres, mira alrededor con un dedo. Toca tierra en el minimapa para ir allí.' : 'Paseas a pie por la isla: W S o ↑ ↓ para andar y A D o ← → para girar. Haz clic en la escena para mirar con el ratón sin arrastrar (Esc lo suelta). Si no lo mueves, la vista mira al frente sola.',
+    walk: mobile ? 'Paseas a pie por la isla y hay 8 tesoros escondidos que brillan al acercarte: mantén pulsados los botones de abajo para andar y girar. La vista mira al frente sola; si quieres, mira alrededor con un dedo. Toca tierra en el minimapa para ir allí.' : 'Paseas a pie por la isla y hay 8 tesoros escondidos que brillan al acercarte: W S o ↑ ↓ para andar y A D o ← → para girar. Haz clic en la escena para mirar con el ratón sin arrastrar (Esc lo suelta). Si no lo mueves, la vista mira al frente sola.',
     boat: mobile ? 'Llevas el velero de vela naranja: mantén pulsados los botones de abajo para el timón y la velocidad. Si los sueltas, sigue en piloto automático. Prueba también la regata.' : 'Llevas el velero de vela naranja: ← → o A D para el timón, ↑ ↓ o W S para la velocidad. Si lo sueltas, sigue en piloto automático. Pulsa R para una regata entre boyas.'
   };
   const camBtns = [...document.querySelectorAll('[data-cam]')], helmBtns = [...document.querySelectorAll('#helm [data-k]')];
@@ -1720,6 +1831,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
       dot(o.x, o.z, 3, o.done ? '#4caf7a' : i ? '#ffb02e' : '#ffffff');
     });
     if (ghost.visible) dot(ghost.position.x, ghost.position.z, 3, '#a8dcff');
+    treasures.forEach(o => { if (o.on && o.found) dot(o.x, o.z, 2.6, '#e8b33a'); });
     for (let i = NBOAT - 1; i >= 0; i--) {
       const b = boats[i];
       if (i) { dot(b.x, b.z, 2.2, '#f4f1ea'); continue; }
@@ -1750,7 +1862,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e) || !$('shot').hidden) return;
     const k = e.key.toLowerCase();
     if (['1', '2', '3', '4', '5'].includes(k)) setCam(['auto', 'orbit', 'birds', 'boat', 'walk'][+k - 1]);
-    else if (k === 'c') setWx(['clear', 'cloudy', 'storm'][(['clear', 'cloudy', 'storm'].indexOf(P.weather) + 1) % 3]);
+    else if (k === 'c') { const L4 = ['clear', 'cloudy', 'storm', 'fog']; setWx(L4[(L4.indexOf(P.weather) + 1) % 4]); }
     else if (k === 'e') setSeason(SEAS[(SEAS.indexOf(P.season) + 1) % 4]);
     else if (k === 'n') $('regen').click();
     else if (k === 'r') { if (P.cam === 'boat') toggleRace(); }
@@ -1763,7 +1875,20 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
   const shot = $('shot');
   $('photo').addEventListener('click', () => {
     renderer.render(scene, camera);
-    const url = canvas.toDataURL('image/jpeg', .92);
+    const W = canvas.width, H = canvas.height, pc = document.createElement('canvas');
+    pc.width = W; pc.height = H;
+    const g = pc.getContext('2d');
+    g.drawImage(canvas, 0, 0);
+    const fs = Math.round(Math.min(H * .05, W * .06)), gr = g.createLinearGradient(0, H - fs * 4, 0, H);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.55)');
+    g.fillStyle = gr; g.fillRect(0, H - fs * 4, W, fs * 4);
+    g.fillStyle = '#ffffff'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = fs * .2;
+    g.font = '600 ' + fs + 'px Outfit, Inter, sans-serif';
+    g.fillText('Archipiélago procedural', fs * .7, H - fs * 1.35);
+    g.font = '500 ' + Math.round(fs * .48) + 'px Inter, system-ui, sans-serif';
+    const ES = { spring: 'Primavera', summer: 'Verano', autumn: 'Otoño', winter: 'Invierno', clear: 'Despejado', cloudy: 'Nublado', storm: 'Tormenta', fog: 'Niebla' };
+    g.fillText(['Semilla ' + seed, fmtHour(P.hour), ES[P.season], ES[P.weather]].join(' · '), fs * .7, H - fs * .6);
+    const url = pc.toDataURL('image/jpeg', .92);
     $('shotImg').src = url;
     const dl = $('shotDl');
     if (/github\.io$/.test(location.hostname)) { dl.href = url; dl.download = 'archipielago-' + seed + '.jpg'; dl.hidden = false; }
@@ -1803,6 +1928,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     if (race.on) endRace();
     race.best = getBest();
     walker.seed = -1;
+    placeTreasures();
     if (P.cam === 'walk') placeWalker();
     drawMapBase();
     seedIn.value = seed;
@@ -1837,6 +1963,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
     updateWhale(dt, T);
     updateBalloon(dt, T);
     updateMeteor(dt);
+    updateTreasures(T);
     updateWalker(dt);
     updateClouds(dt);
     updateCamera(dt, T);
@@ -1847,7 +1974,7 @@ vA=uOn*pow(max(sin(uTime*(1.4+fract(aPh*7.)*2.)+aPh*30.),0.),3.);gl_Position=pro
       if (race.on) s += race.t < 0 ? ' · Preparados' : ' · ' + (race.next < NBUOY ? 'Boya ' + race.next + ' de ' + (NBUOY - 1) : 'Vuelve a la salida') + ' · ' + fmtT(race.t);
       else if (race.best !== null) s += ' · Récord: ' + fmtT(race.best);
       $('knots').textContent = s;
-    } else if (P.cam === 'walk') $('knots').textContent = 'Altura: ' + Math.max(0, Math.round(walker.y - 1.8)) + ' m sobre el mar';
+    } else if (P.cam === 'walk') $('knots').textContent = 'Altura: ' + Math.max(0, Math.round(walker.y - 1.8)) + ' m · Tesoros: ' + trFound() + ' de ' + trCount + (trNear < Infinity ? ' · el más cercano a ' + Math.round(trNear) + ' m' : '');
     miniT += dt;
     if (P.map && miniT > .05 && !app.classList.contains('clean')) { miniT = 0; drawMini(T); }
     sky.position.copy(camera.position);
