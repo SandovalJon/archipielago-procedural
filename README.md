@@ -4,7 +4,7 @@
 
 Escena 3D interactiva en el navegador: islas, mar, barcos con estela, un velero que puedes pilotar, pueblos con humo, un faro, una bandada de aves perseguida por un halcón, luciérnagas, aurora, arcoíris y tormentas, todo generado por código en tiempo real. No usa modelos, texturas ni archivos de sonido; todo está en un solo archivo, `index.html`, con [three.js](https://threejs.org/) r128 cargado desde cdnjs.
 
-**Versión actual: 8.0** · Hecho por Claude Opus 5.5 (esfuerzo alto).
+**Versión actual: 9.0** · Hecho por Claude Opus 5.5 (esfuerzo alto).
 
 ## Cómo abrirlo
 
@@ -27,6 +27,8 @@ Abre `index.html` en un navegador moderno con conexión a internet (para cargar 
 - **Estación**: primavera, verano, otoño o invierno.
 - **Clima**: despejado, nublado, tormenta o niebla (con la sirena del faro).
 - **Tesoros**: paseando a pie, busca los 8 cofres escondidos en cada isla; brillan cuando te acercas.
+- **Diario del explorador**: 12 logros (ver la ballena, una estrella fugaz, nadar, subir a una cumbre…) que se guardan en el navegador.
+- **Nadar**: al pasear a pie, entra en el mar y nadarás.
 - **Saltar**: al pasear a pie, tecla Espacio (o el botón Saltar en el móvil).
 - **Fuegos artificiales**: espectáculo sobre la bahía del faro (tecla G); la cámara cinemática los sigue.
 - **Las estaciones pasan solas**: cada amanecer llega la estación siguiente.
@@ -55,6 +57,7 @@ Abre `index.html` en un navegador moderno con conexión a internet (para cargar 
 
 | Versión | Novedades |
 | --- | --- |
+| 9.0 | Diario del explorador con 12 logros que se guardan, nadar en el mar al pasear a pie, cangrejos que corren de lado por la arena y hojas de otoño o pétalos de primavera que caen girando. |
 | 8.0 | Molinos de viento que giran con el viento, hogueras en la playa donde los vecinos se reúnen de noche, mariposas en primavera y verano, campanas que dan la hora y saltos al pasear a pie. |
 | 7.0 | Vecinos que pasean por los pueblos, rebaños de ovejas, fuegos artificiales con destellos y estruendo, brújula hacia el tesoro más cercano y estaciones que pasan solas en cada amanecer. |
 | 6.0 | Búsqueda de tesoros a pie (8 cofres por isla, guardados al encontrarlos), clima con niebla y sirena del faro, música ambiental generativa, pasos al andar y fotos con aspecto de postal. |
